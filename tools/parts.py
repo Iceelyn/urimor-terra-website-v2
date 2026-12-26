@@ -78,13 +78,17 @@ def header(current):
 LOGO_INLINE = ('<img class="u-header__logo" src="brand/urimor-logo-black.svg" '
                'alt="Urimor" width="439" height="56">')
 
+# The footer sits on black, so the white lockup, and it is wide enough
+# there to carry the tagline: the system sets that threshold at 240px.
+FOOTER_LOGO = ('<img class="footer__logo" src="brand/urimor-logo-tagline-white.svg" '
+               'alt="Urimor \u2014 Powering green transition" width="669" height="62">')
+
 
 FOOTER = """  <footer class="footer" data-theme="dark" id="footer">
     <div class="wrap">
       <div class="grid footer__grid">
         <div class="footer__brand">
-          <img class="footer__logo" src="brand/urimor-logo-white.svg" alt="Urimor" width="439" height="56">
-          <p class="footer__tag">@@TAGLINE@@</p>
+          @@FOOTERLOGO@@
         </div>
         <nav class="footer__col" aria-label="Pages">
           <h2>Pages</h2>
@@ -103,7 +107,7 @@ FOOTER = """  <footer class="footer" data-theme="dark" id="footer">
         <div class="footer__col">
           <h2>Office</h2>
           <p class="body-s">@@LEGAL@@<br>Ulaanbaatar, Mongolia</p>
-          <a href="mailto:@@EMAIL@@">@@EMAIL@@</a>
+          <a class="u-link" href="mailto:@@EMAIL@@">@@EMAIL@@</a>
         </div>
         <div class="footer__base">
           <span>&copy; <span data-year>2026</span> @@LEGAL@@</span>
@@ -125,5 +129,6 @@ def page(path, title, desc, body, current, entry="src/js/main.js"):
     out += header(current)
     out += '  <main id="main">\n' + body + "  </main>\n"
     out += FOOTER
+    out = out.replace("@@FOOTERLOGO@@", FOOTER_LOGO)
     out = out.replace("@@TAGLINE@@", TAGLINE).replace("@@LEGAL@@", LEGAL).replace("@@EMAIL@@", EMAIL)
     return out

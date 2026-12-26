@@ -37,19 +37,21 @@
     </nav>
   </header>
   <main id="main">
-  <section class="slab" data-theme="dark">
-    <div class="wrap">
+  <section class="hero hero--inner slab" data-theme="dark" data-hero>
+    <span class="hero__run" data-run aria-hidden="true"></span>
+    <div class="wrap hero__grid">
       <div class="grid">
         <div class="hero__content">
-          <span class="eyebrow">Team</span>
-          <h1 class="display-l">Two founders and four heads</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">Both founders are full time
-            on Urimor. The rest of the team covers sustainability, partnerships, business
-            development and how the product is used.</p>
+          <span class="eyebrow" data-hero-fade>Team</span>
+          <h1 class="display-l hero__title" data-hero-title>Two founders and four heads</h1>
+          <p class="lead hero__lead u-muted" data-hero-fade>Both founders are full time on Urimor. The rest of the team covers sustainability, partnerships, business development and how the product is used.</p>
+          
         </div>
       </div>
     </div>
+    <img class="hero__art" src="brand/rise-on-black.svg" alt="" width="1440" height="800" aria-hidden="true">
   </section>
+
 
   <section class="section">
     <div class="wrap">
@@ -87,7 +89,7 @@
           </div>
           <div class="contact__detail">
             <dl>
-              <div class="contact__row"><dt>Email</dt><dd><a href="mailto:hello@urimorterra.com">hello@urimorterra.com</a></dd></div>
+              <div class="contact__row"><dt>Email</dt><dd><a class="u-link" href="mailto:hello@urimorterra.com">hello@urimorterra.com</a></dd></div>
               <div class="contact__row"><dt>Office</dt><dd>Ulaanbaatar, Mongolia</dd></div>
               <div class="contact__row"><dt>Entity</dt><dd>Urimor Terra Development LLC</dd></div>
               <div class="contact__row"><dt>Registered</dt><dd>Mongolia, 2026</dd></div>
@@ -102,8 +104,7 @@
     <div class="wrap">
       <div class="grid footer__grid">
         <div class="footer__brand">
-          <img class="footer__logo" src="brand/urimor-logo-white.svg" alt="Urimor" width="439" height="56">
-          <p class="footer__tag">Powering green transition</p>
+          <img class="footer__logo" src="brand/urimor-logo-tagline-white.svg" alt="Urimor — Powering green transition" width="669" height="62">
         </div>
         <nav class="footer__col" aria-label="Pages">
           <h2>Pages</h2>
@@ -122,7 +123,7 @@
         <div class="footer__col">
           <h2>Office</h2>
           <p class="body-s">Urimor Terra Development LLC<br>Ulaanbaatar, Mongolia</p>
-          <a href="mailto:hello@urimorterra.com">hello@urimorterra.com</a>
+          <a class="u-link" href="mailto:hello@urimorterra.com">hello@urimorterra.com</a>
         </div>
         <div class="footer__base">
           <span>&copy; <span data-year>2026</span> Urimor Terra Development LLC</span>

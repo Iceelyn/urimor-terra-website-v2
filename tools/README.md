@@ -28,3 +28,16 @@ npm run preview          # look at it
 
 Changing a person's title, a service, or a stage caption means editing
 `content.py` or `stages.py` and re-running the first command.
+
+## Where the drawings come from
+
+`stages.py` does not draw the five stages. It reads
+`public/brand/site-life-on-white.svg` — the design system's own asset, a
+960x116 strip of five frames — and lifts each `<g transform="translate(N 0)">`
+out whole. The output is byte-identical to the system's artwork.
+
+Every file in `public/brand/` and `public/media/brand/` was downloaded from
+the design system and checked against its recorded sha256. Do not redraw or
+regenerate them: the system's rule is "copy assets, never approximate them".
+The two computer-made photographs must carry a "Visualisation" label
+wherever they appear; `figure()` in `build.py` prints it.

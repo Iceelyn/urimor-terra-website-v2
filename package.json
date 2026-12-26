@@ -17,6 +17,7 @@
   "homepage": "https://github.com/Iceelyn/urimor-terra-website-v2#readme",
   "devDependencies": {
     "@playwright/test": "^1.62.1",
+    "pngjs": "^7.0.0",
     "vite": "^8.2.2"
   },
   "dependencies": {

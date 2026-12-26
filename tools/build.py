@@ -188,7 +188,7 @@ def contact_section():
           </div>
           <div class="contact__detail">
             <dl>
-              <div class="contact__row"><dt>Email</dt><dd><a href="mailto:@@EMAIL@@">@@EMAIL@@</a></dd></div>
+              <div class="contact__row"><dt>Email</dt><dd><a class="u-link" href="mailto:@@EMAIL@@">@@EMAIL@@</a></dd></div>
               <div class="contact__row"><dt>Office</dt><dd>Ulaanbaatar, Mongolia</dd></div>
               <div class="contact__row"><dt>Entity</dt><dd>@@LEGAL@@</dd></div>
               <div class="contact__row"><dt>Registered</dt><dd>Mongolia, 2026</dd></div>
@@ -219,8 +219,55 @@ def person_card(p, with_bio=True):
 
 # ——— Pages ——————————————————————————————————————————————————
 
+def figure(src, alt, w, h, note="", visualisation=False, cutout=False):
+    """A photograph from the design system, with its caption.
+
+    The system marks two of its three photographs as computer-made and asks
+    that they be labelled, so `visualisation` prints that label rather than
+    leaving the reader to guess.
+    """
+    cls = "figure"
+    if cutout:
+        cls += " figure--cutout"
+    cap = []
+    if note:
+        cap.append('<span class="figure__note">%s</span>' % note)
+    if visualisation:
+        cap.append('<span class="figure__flag">Visualisation</span>')
+    caption = ('<figcaption class="figure__cap">%s</figcaption>' % "".join(cap)) if cap else ""
+    return ('  <figure class="%s" data-reveal>\n'
+            '    <img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">\n'
+            '    %s\n'
+            '  </figure>\n' % (cls, src, alt, w, h, caption))
+
+
+def pagehead(eyebrow, title, lead, extra=""):
+    """The opener every inner page uses: words on black, the rise beneath.
+
+    The rise is the system's cover graphic. It is shown whole and pushed
+    right, so the climb is never cropped through.
+    """
+    return """  <section class="hero hero--inner slab" data-theme="dark" data-hero>
+    <span class="hero__run" data-run aria-hidden="true"></span>
+    <div class="wrap hero__grid">
+      <div class="grid">
+        <div class="hero__content">
+          <span class="eyebrow" data-hero-fade>@@EYEBROW@@</span>
+          <h1 class="display-l hero__title" data-hero-title>@@TITLE@@</h1>
+          <p class="lead hero__lead u-muted" data-hero-fade>@@LEAD@@</p>
+          @@EXTRA@@
+        </div>
+      </div>
+    </div>
+    <img class="hero__art" src="brand/rise-on-black.svg" alt="" width="1440" height="800" aria-hidden="true">
+  </section>
+""".replace("@@EYEBROW@@", eyebrow).replace("@@TITLE@@", title) \
+   .replace("@@LEAD@@", lead).replace("@@EXTRA@@", extra)
+
+
 def page_index():
-    body = """  <section class="hero slab" data-theme="dark" data-hero>
+    body = """  <section class="hero hero--shot slab" data-theme="dark" data-hero>
+    <img class="hero__shot" src="media/brand/turbine-dusk.jpg" alt="" width="924" height="1215" aria-hidden="true" fetchpriority="high">
     <span class="hero__run" data-run aria-hidden="true"></span>
     <div class="wrap hero__grid">
       <div class="grid">
@@ -240,7 +287,6 @@ def page_index():
         </div>
       </div>
     </div>
-    <img class="hero__art" src="brand/rise.svg" alt="" width="1440" height="800" aria-hidden="true">
   </section>
 
   <section class="section">
@@ -267,7 +313,11 @@ def page_index():
     body = body.replace("@@SEGMENTS@@", seglist(
         C.SEGMENTS, "Where we build",
         "Four kinds of site. Each one is land that is already doing something, or has "
-        "finished doing it."))
+        "finished doing it.") + figure(
+        "media/brand/steppe-solar-wind-cutout.webp",
+        "Solar rows and wind turbines standing together on open steppe.",
+        1406, 1250,
+        note="Solar and wind on open steppe.", visualisation=True, cutout=True))
     body = body.replace("@@PRINCIPLES@@", principles_section())
     body = body.replace("@@NEWS@@", news_teaser())
     body = body.replace("@@CONTACT@@", contact_section())
@@ -282,18 +332,7 @@ def page_index():
 
 
 def page_services():
-    body = """  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        <div class="hero__content">
-          <span class="eyebrow">Services</span>
-          <h1 class="display-l">What we supply and build</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">Equipment, installation and
-            the paperwork that gets a project financed. Quoted as a system, not a box of parts.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    body = """@@OPENER@@
 
 @@SERVICES@@
 @@SEGMENTS@@
@@ -311,10 +350,18 @@ def page_services():
   </section>
 
 @@CONTACT@@"""
+    body = body.replace("@@OPENER@@", pagehead(
+        "Services",
+        "What we supply and build",
+        "Equipment, installation and the paperwork that gets a project financed. Quoted as a system, not a box of parts."))
     body = body.replace("@@SERVICES@@", seglist(
         C.SERVICES, "Services",
         "Four things you can buy from us today. Everything else on this site is work in "
-        "preparation, and is labelled as such."))
+        "preparation, and is labelled as such.") + figure(
+        "media/brand/storage-containers.jpg",
+        "Battery storage containers standing beside a row of solar panels.",
+        1100, 700,
+        note="Battery storage beside the array.", visualisation=True))
     body = body.replace("@@SEGMENTS@@", seglist(
         C.SEGMENTS, "Where we build",
         "Four kinds of site. Each one is land that is already doing something, or has "
@@ -332,19 +379,7 @@ def page_services():
 
 
 def page_approach():
-    body = """  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        <div class="hero__content">
-          <span class="eyebrow">Approach</span>
-          <h1 class="display-l">Land that has already been used</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">A closed mine is cleared
-            ground with roads and a grid connection on it. That is a head start, and it is why
-            we start there.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    body = """@@OPENER@@
 
 @@SEQ@@
 
@@ -381,6 +416,10 @@ def page_approach():
   </section>
 
 @@CONTACT@@"""
+    body = body.replace("@@OPENER@@", pagehead(
+        "Approach",
+        "Land that has already been used",
+        "A closed mine is cleared ground with roads and a grid connection on it. That is a head start, and it is why we start there."))
     body = body.replace("@@SEQ@@", stage_section())
     body = body.replace("@@PRINCIPLES@@", principles_section())
     body = body.replace("@@HEAD@@", sechead(
@@ -397,19 +436,7 @@ def page_approach():
 
 
 def page_land_scan():
-    body = """  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        <div class="hero__content">
-          <span class="eyebrow">Land Scan</span>
-          <h1 class="display-l">Weeks of screening, done in hours</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">Enter a site. Get back its
-            resource, its land status, its distance to the grid and a first financial model.</p>
-          <p style="margin-top:var(--space-7)"><a class="u-btn" href="mine-to-value-demo.html">Try our demo</a></p>
-        </div>
-      </div>
-    </div>
-  </section>
+    body = """@@OPENER@@
 
   <section class="section" data-demo-section>
     <div class="wrap">
@@ -446,6 +473,11 @@ def page_land_scan():
 
 @@ROADMAP@@
 @@CONTACT@@"""
+    body = body.replace("@@OPENER@@", pagehead(
+        "Land Scan",
+        "Weeks of screening, done in hours",
+        "Enter a site. Get back its resource, its land status, its distance to the grid and a first financial model.",
+        "<p style=\"margin-top:var(--space-7)\"><a class=\"u-btn\" href=\"mine-to-value-demo.html\">Try our demo</a></p>"))
     body = body.replace("@@STATUS@@", status("now", "In development"))
     body = body.replace("@@ROADMAP@@", seglist(
         [("01", "Discovery",
@@ -472,19 +504,7 @@ def page_land_scan():
 
 def page_team():
     cards = "".join(person_card(p) for p in C.FOUNDERS + C.TEAM)
-    body = """  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        <div class="hero__content">
-          <span class="eyebrow">Team</span>
-          <h1 class="display-l">Two founders and four heads</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">Both founders are full time
-            on Urimor. The rest of the team covers sustainability, partnerships, business
-            development and how the product is used.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    body = """@@OPENER@@
 
   <section class="section">
     <div class="wrap">
@@ -496,6 +516,10 @@ def page_team():
 
 @@TRACKHEAD@@
 @@CONTACT@@"""
+    body = body.replace("@@OPENER@@", pagehead(
+        "Team",
+        "Two founders and four heads",
+        "Both founders are full time on Urimor. The rest of the team covers sustainability, partnerships, business development and how the product is used."))
     body = body.replace("@@CARDS@@", cards)
     body = body.replace("@@TRACKHEAD@@", """  <section class="slab" data-theme="dark">
     <div class="wrap">
@@ -530,19 +554,7 @@ def page_about():
                      '<div><h3 class="heading-s">%s</h3><ul class="track__list">%s</ul></div>'
                      '</li>' % (year, title, li))
 
-    body = """  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        <div class="hero__content">
-          <span class="eyebrow">About</span>
-          <h1 class="display-l">A Mongolian company</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">@@LEGAL@@ was registered in
-            Mongolia in 2026. Two founders, full time, building clean power on land nobody else
-            wants.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    body = """@@OPENER@@
 
   <section class="section">
     <div class="wrap">
@@ -585,6 +597,10 @@ def page_about():
   </section>
 
 @@CONTACT@@"""
+    body = body.replace("@@OPENER@@", pagehead(
+        "About",
+        "A Mongolian company",
+        "@@LEGAL@@ was registered in Mongolia in 2026. Two founders, full time, building clean power on land nobody else wants."))
     body = body.replace("@@THEAD@@", sechead(
         "Track record",
         "What the founders have done, in order. Appointments and contributions, not "
@@ -603,18 +619,7 @@ def page_about():
 
 def page_news():
     article = open(os.path.join(HERE, "article_cop17.html"), encoding="utf-8").read()
-    body = """  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        <div class="hero__content">
-          <span class="eyebrow">News</span>
-          <h1 class="display-l">News and notes</h1>
-          <p class="lead u-muted" style="margin-top:var(--space-6)">Occasional writing from the
-            founders on solar in Mongolia, mine land, and the policy and finance around both.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    body = """@@OPENER@@
 
   <section class="section">
     <div class="wrap">
@@ -638,6 +643,10 @@ def page_news():
   </section>
 
 @@CONTACT@@"""
+    body = body.replace("@@OPENER@@", pagehead(
+        "News",
+        "News and notes",
+        "Occasional writing from the founders on solar in Mongolia, mine land, and the policy and finance around both."))
     body = body.replace("@@ARTICLE@@", article)
     body = body.replace("@@L@@", W("about.html#contact", "Contact us"))
     body = body.replace("@@CONTACT@@", contact_section())
@@ -680,7 +689,7 @@ def page_demo():
             </div>
           </div>
           <p class="caption" style="margin-top:var(--space-5)">
-            <a href="land-scan.html">Back to Land Scan</a>
+            <a class="u-link" href="land-scan.html">Back to Land Scan</a>
           </p>
         </div>
       </div>

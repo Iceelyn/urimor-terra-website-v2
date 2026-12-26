@@ -26,38 +26,28 @@ export function initStageSeq() {
 
   const pad = (n) => String(n).padStart(2, '0');
 
-  /* Give every drawn path its own length so the dash animation is exact.
-
-     The paths carry vector-effect: non-scaling-stroke, which makes the
-     browser read stroke-dasharray in SCREEN pixels while getTotalLength()
-     answers in viewBox units. Measuring one and setting the other turns
-     the line into a row of dashes, so convert through the drawn scale and
-     redo it whenever the layout changes. */
-  const drawn = [...root.querySelectorAll('.sl-draw')];
-
-  const measure = () => {
-    drawn.forEach((p) => {
-      if (typeof p.getTotalLength !== 'function') { p.style.setProperty('--len', '2000'); return; }
-      const svg = p.ownerSVGElement;
-      const box = svg && svg.viewBox && svg.viewBox.baseVal;
-      const wide = box && box.width ? box.width : 0;
-      const scale = wide ? svg.getBoundingClientRect().width / wide : 1;
-      p.style.setProperty('--len', String(Math.ceil(p.getTotalLength() * (scale || 1))));
-    });
-  };
-
-  measure();
-  if (ScrollTrigger) ScrollTrigger.addEventListener('refresh', measure);
-  else window.addEventListener('resize', measure);
-
   let active = -1;
   const setActive = (i) => {
     if (i === active) return;
     active = i;
     if (now) now.textContent = pad(i + 1);
     names.forEach((el, n) => el.classList.toggle('is-active', n === i));
-    slides.forEach((s, n) => { if (n <= i) s.classList.add('is-drawn'); });
   };
+
+  /* The wipe is driven by what is on screen, not by which slide the rail
+     calls active. In the pinned track two slides are visible at once, so
+     tying the reveal to the active index alone left the neighbour sitting
+     there fully clipped, which reads as a missing drawing. */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-drawn'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.5 });
+    slides.forEach((s) => io.observe(s));
+  } else {
+    slides.forEach((s) => s.classList.add('is-drawn'));
+  }
 
   if (reduced) {
     // Native scroller. Mark everything drawn and follow it with the rail.
