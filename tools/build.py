@@ -220,7 +220,7 @@ def contact_section():
 
 def person_card(p, with_bio=True):
     if p.get("photo"):
-        media = ('<img src="%s" alt="%s" width="720" height="720" loading="lazy">'
+        media = ('<img src="%s" alt="%s" width="480" height="480" loading="lazy">'
                  % (p["photo"], p["name"]))
     else:
         media = '<span class="person__plate" aria-hidden="true">%s</span>' % p["initials"]

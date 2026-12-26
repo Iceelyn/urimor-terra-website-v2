@@ -363,6 +363,11 @@
 .person { display: flex; flex-direction: column; gap: var(--space-4); }
 
 .person__photo {
+  /* A portrait, not a panel. Left to fill its column the photograph was
+     around 400px square on a desktop and dominated the card; capped, the
+     name and title carry the row and the headshots read as a set. */
+  width: 100%;
+  max-width: 220px;
   aspect-ratio: 1 / 1;
   background: var(--ground-subtle);
   overflow: hidden;
