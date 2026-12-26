@@ -1,0 +1,240 @@
+/* ============================================================
+   The stage sequence
+
+   Laid out like Orano's slider: the scene fills the screen, a hatched
+   counter sits over it, the words take the right and the arrow the edge.
+
+   Spacing follows one rule, on the system's scale: 8 or 12 between lines
+   that belong together, 24 between a heading and its text, 48 or more
+   between groups. Everything that can be pressed is at least 44px.
+   ============================================================ */
+
+.stageseq.slab { position: relative; padding-block: 0; }
+
+.stageseq__pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding-block: var(--space-9);
+}
+
+.stageseq__stage { display: none; }
+
+.stageseq__head { display: flex; flex-direction: column; gap: var(--space-3); max-width: 26rem; }
+.stageseq__head .body { margin-top: var(--space-2); }
+
+.stageseq__step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: max-content;
+  margin-inline: max(var(--margin), calc((100% - 1440px) / 2 + var(--margin)));
+  padding: var(--space-3) var(--space-6);
+  font: var(--text-control);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 6px) rgba(10, 10, 10, 0.85);
+}
+
+.stageseq__step b { color: var(--ink-blue); font-weight: 600; }
+.stageseq__step i { width: 32px; height: 1px; background: var(--ink); }
+
+/* ——— The sideways scroller: no JS, no WebGL, or reduced motion ——— */
+
+.stageseq__viewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: var(--margin);
+  scroll-padding-inline: var(--margin);
+}
+
+.stageseq__viewport::-webkit-scrollbar { display: none; }
+.stageseq__track { display: flex; gap: var(--gutter); width: max-content; }
+
+.stageslide {
+  scroll-snap-align: start;
+  flex: none;
+  width: min(30rem, 78vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.stageslide__art { aspect-ratio: 160 / 116; }
+.stageslide__art svg { display: block; width: 100%; height: 100%; }
+.stageslide__body { color: var(--ink-muted); font: var(--text-body); max-width: 42ch; }
+
+/* ——— Stage names, each carrying its own piece of the progress line ——— */
+
+.stageseq__foot { display: flex; align-items: center; gap: var(--space-5); }
+
+.stageseq__names { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+
+.stageseq__go {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-4) 0 var(--space-2);
+  text-align: left;
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.stageseq__go::before,
+.stageseq__go::after { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--line); }
+.stageseq__go::after { background: var(--blue); transform: scaleX(var(--fill, 0)); transform-origin: left; }
+.stageseq__go:hover,
+.stageseq__go[aria-current] { color: var(--ink); }
+.stageseq__go span { margin-left: var(--space-2); }
+
+.stageseq__next {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  color: var(--ink);
+  background: rgba(10, 10, 10, 0.6);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-disc);
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+
+.stageseq__next svg { width: 24px; height: 24px; transition: transform 200ms ease; }
+.stageseq__next:hover:not(:disabled) { background: var(--blue); border-color: var(--blue); }
+.stageseq__next:hover:not(:disabled) svg { transform: translateX(3px); }
+.stageseq__next:disabled { opacity: 0.3; cursor: default; }
+
+/* ——— With the scene running ——— */
+
+/* 65vh of scroll per stage: long enough to watch a change, short enough
+   that there is never an empty stretch between two of them. */
+.stageseq.has-scene { height: calc(100vh + 4 * 65vh); height: calc(100svh + 4 * 65vh); }
+
+.has-scene .stageseq__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  gap: 0;
+  padding-block: calc(var(--header-h) + var(--space-6)) var(--space-6);
+}
+
+/* The scene starts under the sticky header, not behind it. Chromium drops
+   the bottom of a canvas by the height of whatever covers its top. */
+.has-scene .stageseq__stage { display: block; position: absolute; inset: var(--header-h) 0 0; }
+.sitescene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* The fine column rule over the scene, and a wash that keeps the ground
+   behind the words dark. */
+.stageseq__stage::before,
+.stageseq__stage::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+
+.stageseq__stage::before {
+  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 25%);
+}
+
+.stageseq__stage::after {
+  background:
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.75), transparent 34%, transparent 78%, rgba(10, 10, 10, 0.85)),
+    radial-gradient(ellipse 30% 34% at 75% 55%, rgba(10, 10, 10, 0.88) 45%, transparent);
+}
+
+.has-scene .stageseq__pin > :not(.stageseq__stage) { position: relative; z-index: 2; }
+.has-scene .stageslide__art { display: none; }
+
+.has-scene .stageseq__step {
+  margin: 0;
+  position: absolute !important;
+  top: calc(var(--header-h) + var(--space-6));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.has-scene .stageseq__viewport { flex: 1; min-height: 0; overflow: visible; }
+.has-scene .stageseq__track {
+  position: relative;
+  width: 100%;
+  max-width: calc(1440px - 2 * var(--margin));
+  height: 100%;
+  margin-inline: auto;
+}
+
+.has-scene .stageslide {
+  position: absolute;
+  top: 50%;
+  left: 61.5%;
+  width: min(26rem, 32%);
+  gap: var(--space-5);
+  opacity: 0;
+  transform: translateY(calc(-50% + 24px));
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.has-scene .stageslide.is-past { transform: translateY(calc(-50% - 24px)); }
+
+.has-scene .stageslide.is-active {
+  opacity: 1;
+  transform: translateY(-50%);
+  transition: opacity 500ms ease 160ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms;
+}
+
+.has-scene .stageslide h3 { font-size: var(--size-display-l); letter-spacing: -0.03em; line-height: 1; }
+
+/* With several slides in view the stages are not one snap apart, and
+   snapping would carry the arrow past the stage it was aiming for. */
+@media (min-width: 901px) { .js .stageseq__viewport { scroll-snap-type: none; } }
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .has-scene .stageseq__head { max-width: 18rem; }
+}
+
+@media (min-width: 901px) and (max-height: 700px) {
+  .has-scene .stageseq__head .body { display: none; }
+}
+
+@media (max-width: 900px) {
+  .stageseq__pin { padding-block: var(--space-8); gap: var(--space-6); }
+
+  .has-scene .stageseq__pin { padding-block: calc(var(--header-h) + var(--space-5)) var(--space-5); }
+  .has-scene .stageseq__head .body { display: none; }
+
+  .has-scene .stageseq__step {
+    top: calc(var(--header-h) + var(--space-5) - 6px);
+    left: auto;
+    right: var(--margin);
+    transform: none;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  /* Words sit on the bottom, under the drawing and within reach. */
+  .has-scene .stageslide,
+  .has-scene .stageslide.is-past,
+  .has-scene .stageslide.is-active { top: auto; bottom: var(--space-5); left: 0; width: 100%; max-width: 34rem; gap: var(--space-3); }
+  .has-scene .stageslide { transform: translateY(16px); }
+  .has-scene .stageslide.is-past { transform: translateY(-16px); }
+  .has-scene .stageslide.is-active { transform: none; }
+
+  .stageseq__stage::after {
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.75), transparent 26%, transparent 56%, rgba(10, 10, 10, 0.9) 68%);
+  }
+
+  .stageseq__foot { gap: var(--space-4); }
+  .stageseq__next { width: 48px; height: 48px; }
+}
+
+@media (max-width: 600px) {
+  .stageseq__go span { display: none; }
+}

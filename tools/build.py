@@ -107,57 +107,47 @@ def principles_section(theme=' data-theme="dark"'):
 
 
 def stage_section():
-    """The five stages, read sideways, over the particle field.
+    """The five stages of a site.
 
-    The ground is black and the drawings are the system's own on-black
-    variant, which is what site-life-on-black.svg is for. The field is a
-    canvas behind them; the artwork itself is untouched.
+    With JS and WebGL the drawing is the particle scene in sitescene.js and
+    the words change beside it. Without, the system's own on-black drawings
+    are shown in a sideways scroller, so both are in the markup.
     """
     slides = []
     for i, (name, body) in enumerate(S.STAGES, start=1):
         slides.append(
             '<li class="stageslide" data-seq-slide>'
-            '<p class="stageslide__no">%02d &mdash; %s</p>'
             '<div class="stageslide__art">%s</div>'
             '<h3 class="heading-m">%s</h3>'
             '<p class="stageslide__body">%s</p>'
-            '</li>' % (i, name, S.stage_art(i, "black"), name, body))
+            '</li>' % (S.stage_art(i, "black"), name, body))
 
-    names = "".join('<li data-seq-name>%02d %s</li>' % (i, n)
-                    for i, (n, _) in enumerate(S.STAGES, start=1))
+    names = "".join(
+        '<li><button class="stageseq__go" type="button" data-seq-go aria-label="Stage %d: %s">'
+        '%02d<span>%s</span></button></li>' % (i, n, i, n)
+        for i, (n, _) in enumerate(S.STAGES, start=1))
 
     return """  <section class="stageseq slab" data-theme="dark" data-stageseq aria-labelledby="seq-title">
-    <div class="stageseq__pin" data-seq-pin>
-      <div class="stageseq__stage" data-seq-stage aria-hidden="true">
-        <span class="stageseq__cols"></span>
-      </div>
+    <div class="stageseq__pin">
+      <div class="stageseq__stage" data-seq-stage aria-hidden="true"></div>
       <div class="wrap">
-        <div class="grid">
-          <div class="stageseq__head">
-            <span class="eyebrow">The life of a site</span>
-            <h2 class="display-l" id="seq-title">From pit to power</h2>
-            <p class="body u-muted">Five stages. The same ground each time, and the same
-              question at every step: what is this land going to do next?</p>
-          </div>
+        <div class="stageseq__head">
+          <span class="eyebrow">The life of a site</span>
+          <h2 class="heading-l" id="seq-title">From pit to power</h2>
+          <p class="body u-muted">Five stages. The same ground each time, and the same
+            question at every step: what is this land going to do next?</p>
         </div>
       </div>
       <p class="stageseq__step" aria-hidden="true"><b data-seq-now>01</b><i></i><span>@@N@@</span></p>
-      <div class="stageseq__viewport" data-seq-viewport tabindex="0" role="region" aria-label="The five stages of a site, side by side">
-        <ol class="stageseq__track" data-seq-track>@@SLIDES@@</ol>
+      <div class="stageseq__viewport" data-seq-viewport tabindex="0" role="region" aria-label="The five stages of a site">
+        <ol class="stageseq__track">@@SLIDES@@</ol>
       </div>
       <div class="wrap">
-        <div class="grid">
-          <div class="stageseq__rail">
-            <p class="stageseq__count"><span class="visually-hidden">Stage </span><b data-seq-now>01</b> / @@N@@</p>
-            <div class="stageseq__bar"><span class="stageseq__fill" data-seq-fill></span></div>
-          </div>
-          <ul class="stageseq__names">@@NAMES@@</ul>
+        <div class="stageseq__foot">
+          <ol class="stageseq__names">@@NAMES@@</ol>
           <button class="stageseq__next" type="button" data-seq-next>
             <span class="visually-hidden">Next stage</span>
-            <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-              <circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="1"></circle>
-              <path d="M13 20h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"></path>
-            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
           </button>
         </div>
       </div>

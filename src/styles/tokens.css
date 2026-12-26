@@ -88,12 +88,12 @@
   --gutter: var(--space-5);
   --margin: var(--space-8);
   --measure: 68ch;
-  --header-h: 73px;
+  --header-h: 93px;
 }
 
 @media (max-width: 900px) {
   :root {
     --margin: var(--space-5);
-    --header-h: 65px;
+    --header-h: 93px;
   }
 }
