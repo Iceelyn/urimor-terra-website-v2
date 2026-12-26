@@ -112,7 +112,7 @@ FOUNDERS = [
     dict(
         photo="media/team/anu-ganbold.jpg", initials="AG",
         name="Anu Ganbold", role="Chief Executive Officer, Co-founder",
-        line="Sales and supply",
+        line="Business and strategy",
         bio="",
     ),
     dict(
