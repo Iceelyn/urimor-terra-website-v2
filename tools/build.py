@@ -492,7 +492,8 @@ def page_team():
         "Both founders are full time on Urimor. The rest of the team covers sustainability, partnerships, business development and how the product is used."))
     body = body.replace("@@CARDS@@", cards)
     body = body.replace("@@MHEAD@@", sechead(
-        "Milestones", "What the founders have done, in order."))
+        "Milestones", "What the founders have done, in order. Appointments and contributions, not "
+        "projects we own."))
     body = body.replace("@@MILESTONES@@", track_list())
     body = body.replace("@@TRACKHEAD@@", """  <section class="slab" data-theme="dark">
     <div class="wrap">
@@ -539,15 +540,6 @@ def page_about():
     </div>
   </section>
 
-  <section class="slab" data-theme="dark">
-    <div class="wrap">
-      <div class="grid">
-        @@THEAD@@
-        @@ITEMS@@
-      </div>
-    </div>
-  </section>
-
   <section class="section">
     <div class="wrap">
       <div class="grid">
@@ -566,19 +558,14 @@ def page_about():
         "About",
         "A Mongolian company",
         "@@LEGAL@@ was registered in Mongolia in 2026. Two founders, full time, building clean power on land nobody else wants."))
-    body = body.replace("@@THEAD@@", sechead(
-        "Track record",
-        "What the founders have done, in order. Appointments and contributions, not "
-        "projects we own."))
-    body = body.replace("@@ITEMS@@", track_list())
     body = body.replace("@@PHEAD@@", sechead("Team", "Six people, in Ulaanbaatar and abroad."))
     body = body.replace("@@TLINK@@", W("team.html", "Meet the team"))
     body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "about.html", "About — Urimor",
-        "Urimor Terra Development LLC, registered in Mongolia in 2026. Who we are, what "
-        "the founders have done, and how to reach us.",
+        "Urimor Terra Development LLC, registered in Mongolia in 2026. Who we are "
+        "and how to reach us.",
         body, "about.html")
 
 
