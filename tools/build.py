@@ -272,7 +272,6 @@ def page_index():
 
 @@ENGINES@@
 @@SEGMENTS@@
-@@PRINCIPLES@@
 @@NEWS@@
 @@CONTACT@@"""
 
@@ -287,7 +286,6 @@ def page_index():
         "Solar rows and wind turbines standing together on open steppe.",
         1406, 1250,
         note="Solar and wind on open steppe.", visualisation=True, cutout=True))
-    body = body.replace("@@PRINCIPLES@@", principles_section())
     body = body.replace("@@NEWS@@", news_teaser())
     body = body.replace("@@CONTACT@@", contact_section())
 

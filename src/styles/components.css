@@ -86,7 +86,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-7);
-  padding: var(--space-5) var(--margin);
+  height: var(--header-h);
+  padding: 0 var(--margin);
   border-bottom: 1px solid var(--line);
   background: var(--ground);
   color: var(--ink);

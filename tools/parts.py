@@ -34,7 +34,7 @@ HEAD = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>@@TITLE@@</title>
   <meta name="description" content="@@DESC@@">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0a0a0a">
   <meta name="color-scheme" content="light">
 
   <meta property="og:type" content="website">
@@ -59,7 +59,7 @@ def header(current):
     for href, label in NAV:
         cur = ' aria-current="page"' if href == current else ""
         items.append('<a href="%s"%s>%s</a>' % (href, cur, label))
-    return """  <header class="u-header">
+    return """  <header class="u-header" data-theme="dark">
     <a class="u-header__home" href="index.html" aria-label="Urimor — home">
       @@LOGO@@
     </a>
@@ -75,7 +75,7 @@ def header(current):
 # Two files rather than one tinted file: external <use> and mask-image both
 # have gaps, and an <img> always renders. Black for white grounds, white for
 # black ones, which is the rule the system states.
-LOGO_INLINE = ('<img class="u-header__logo" src="brand/urimor-logo-black.svg" '
+LOGO_INLINE = ('<img class="u-header__logo" src="brand/urimor-logo-white.svg" '
                'alt="Urimor" width="439" height="56">')
 
 # The footer sits on black, so the white lockup, and it is wide enough
