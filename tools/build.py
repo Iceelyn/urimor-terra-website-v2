@@ -127,32 +127,33 @@ def news_teaser():
        "".join(rows), W("news.html", "Read all news"))
 
 
-def contact_section():
-    return """  <section class="slab" data-theme="dark" id="contact">
+def inquiry_section():
+    """The closing band. The addresses themselves are in the footer below it."""
+    return """  <section class="slab" data-theme="dark" id="inquiry">
     <div class="wrap">
-      <div class="grid">
-        <div class="contact">
-          <div class="contact__copy">
-            <span class="eyebrow">Contact</span>
-            <h2 class="display-l">Tell us about the site</h2>
-            <p class="body u-muted" style="margin-top:var(--space-5)">We work with mining
-              operators, industrial and commercial energy buyers, renewable developers and
-              development finance institutions. Say what you need and we will come back to you.</p>
-            <p style="margin-top:var(--space-6)"><a class="u-btn" href="mailto:@@EMAIL@@">Email us</a></p>
-          </div>
-          <div class="contact__detail">
-            <dl>
-              <div class="contact__row"><dt>Email</dt><dd><a class="u-link" href="mailto:@@EMAIL@@">@@EMAIL@@</a></dd></div>
-              <div class="contact__row"><dt>Office</dt><dd>Ulaanbaatar, Mongolia</dd></div>
-              <div class="contact__row"><dt>Entity</dt><dd>@@LEGAL@@</dd></div>
-              <div class="contact__row"><dt>Registered</dt><dd>Mongolia, 2026</dd></div>
-            </dl>
-          </div>
+      <div class="inquiry">
+        <div>
+          <h2 class="display-l">Send an inquiry</h2>
+          <p class="body u-muted">We work with mining operators, energy buyers, renewable
+            developers and development finance institutions.</p>
         </div>
+        <a class="u-btn" href="@@MAILTO@@">Email us</a>
       </div>
     </div>
   </section>
 """
+
+
+def track_list():
+    """The founders' milestones, year by year."""
+    items = []
+    for year, title, points in C.TRACK:
+        li = "".join("<li>%s</li>" % p for p in points)
+        items.append('<li class="track__item" data-reveal>'
+                     '<p class="track__year">%s</p>'
+                     '<div><h3 class="heading-s">%s</h3><ul class="track__list">%s</ul></div>'
+                     '</li>' % (year, title, li))
+    return '<ol class="track">%s</ol>' % "".join(items)
 
 
 def person_card(p, with_bio=True):
@@ -199,16 +200,23 @@ SCENE_NOTE = ("Illustration: a closed pit becoming a working site. Urimor has no
               "generation today.")
 
 
-def site_scene(foot=""):
+STILL_NOTE = "Illustration of a working site. Urimor has no site in generation today."
+
+
+def site_scene(foot="", still=False):
     """The particle illustration, for an opener marked hero--scene.
+
+    It plays from pit to working site, or, with `still`, is the working site
+    from the first frame: the wind and the turbines move, nothing else does.
 
     The rise, the system's cover graphic, waits in the same box and stays
     there wherever the scene cannot run, so nothing moves when it starts.
     """
-    return """<div class="hero__scene" data-site-scene aria-hidden="true">
+    return """<div class="hero__scene" data-site-scene%s aria-hidden="true">
       <img class="hero__rise" src="brand/rise-on-black.svg" alt="" width="1440" height="800">
     </div>
-    <div class="wrap hero__foot">%s<p class="caption hero__note u-muted">%s</p></div>""" % (foot, SCENE_NOTE)
+    <div class="wrap hero__foot">%s<p class="caption hero__note u-muted">%s</p></div>""" % (
+        '="running"' if still else "", foot, STILL_NOTE if still else SCENE_NOTE)
 
 
 def pagehead(eyebrow, title, lead, extra="", scene=False):
@@ -237,16 +245,16 @@ def pagehead(eyebrow, title, lead, extra="", scene=False):
 
 
 def page_index():
-    body = """  <section class="hero hero--scene slab" data-theme="dark" data-hero>
+    body = """  <section class="hero hero--scene hero--home slab" data-theme="dark" data-hero>
     <span class="hero__run" data-run aria-hidden="true"></span>
     <div class="wrap hero__grid">
       <div class="grid">
         <div class="hero__content">
-          <span class="eyebrow" data-hero-fade>@@TAGLINE@@</span>
-          <h1 class="display-xl hero__title" data-hero-title>New ways to build clean power</h1>
-          <p class="lead hero__lead u-muted" data-hero-fade>We design and build solar and wind on
+          <span class="eyebrow">@@TAGLINE@@</span>
+          <h1 class="display-xl hero__title">New ways to build clean power</h1>
+          <p class="lead hero__lead u-muted">We design and build solar and wind on
             land that has already been used: closed mines, farmland, open steppe.</p>
-          <div class="hero__actions" data-hero-fade>
+          <div class="hero__actions">
             <a class="u-btn" href="services.html">See what we do</a>
             <a class="u-btn u-btn--secondary" href="approach.html">Read our approach</a>
           </div>
@@ -273,10 +281,10 @@ def page_index():
 @@ENGINES@@
 @@SEGMENTS@@
 @@NEWS@@
-@@CONTACT@@"""
+@@INQUIRY@@"""
 
     body = body.replace("@@SCENE@@", site_scene(
-        '<p class="caption">Ulaanbaatar, Mongolia. @@LEGAL@@, registered 2026.</p>'))
+        '<p class="caption">Ulaanbaatar, Mongolia. @@LEGAL@@, registered 2026.</p>', still=True))
     body = body.replace("@@ENGINES@@", engines_section())
     body = body.replace("@@SEGMENTS@@", seglist(
         C.SEGMENTS, "Where we build",
@@ -287,7 +295,7 @@ def page_index():
         1406, 1250,
         note="Solar and wind on open steppe.", visualisation=True, cutout=True))
     body = body.replace("@@NEWS@@", news_teaser())
-    body = body.replace("@@CONTACT@@", contact_section())
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "index.html",
@@ -316,7 +324,7 @@ def page_services():
     </div>
   </section>
 
-@@CONTACT@@"""
+@@INQUIRY@@"""
     body = body.replace("@@OPENER@@", pagehead(
         "Services",
         "What we supply and build",
@@ -335,8 +343,8 @@ def page_services():
         "finished doing it.", theme=' data-theme="dark"'))
     body = body.replace("@@ADVNAME@@", C.ADVISORY["name"])
     body = body.replace("@@ADVBODY@@", C.ADVISORY["body"])
-    body = body.replace("@@ADVLINK@@", W("about.html#contact", "Ask about advisory"))
-    body = body.replace("@@CONTACT@@", contact_section())
+    body = body.replace("@@ADVLINK@@", W("#inquiry", "Ask about advisory"))
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "services.html", "Services — Urimor",
@@ -368,7 +376,7 @@ def page_approach():
     </div>
   </section>
 
-@@CONTACT@@"""
+@@INQUIRY@@"""
     body = body.replace("@@OPENER@@", pagehead(
         "Approach",
         "Land that has already been used",
@@ -379,7 +387,7 @@ def page_approach():
         "What the evidence says",
         "The objection we hear most often is that solar takes land out of restoration. On "
         "degraded ground the measurements say the opposite."))
-    body = body.replace("@@CONTACT@@", contact_section())
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "approach.html", "Our approach — Urimor",
@@ -425,7 +433,7 @@ def page_land_scan():
   </section>
 
 @@ROADMAP@@
-@@CONTACT@@"""
+@@INQUIRY@@"""
     body = body.replace("@@OPENER@@", pagehead(
         "Land Scan",
         "Weeks of screening, done in hours",
@@ -446,7 +454,7 @@ def page_land_scan():
         "Where it goes",
         "Land Scan is in development and is not for sale yet. This is the order we are "
         "building it in.", theme=' data-theme="dark"'))
-    body = body.replace("@@CONTACT@@", contact_section())
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "land-scan.html", "Land Scan — Urimor",
@@ -467,13 +475,25 @@ def page_team():
     </div>
   </section>
 
+  <section class="section">
+    <div class="wrap">
+      <div class="grid">
+        @@MHEAD@@
+        @@MILESTONES@@
+      </div>
+    </div>
+  </section>
+
 @@TRACKHEAD@@
-@@CONTACT@@"""
+@@INQUIRY@@"""
     body = body.replace("@@OPENER@@", pagehead(
         "Team",
         "Two founders and four heads",
         "Both founders are full time on Urimor. The rest of the team covers sustainability, partnerships, business development and how the product is used."))
     body = body.replace("@@CARDS@@", cards)
+    body = body.replace("@@MHEAD@@", sechead(
+        "Milestones", "What the founders have done, in order."))
+    body = body.replace("@@MILESTONES@@", track_list())
     body = body.replace("@@TRACKHEAD@@", """  <section class="slab" data-theme="dark">
     <div class="wrap">
       <div class="grid">
@@ -487,8 +507,8 @@ def page_team():
       </div>
     </div>
   </section>
-""".replace("@@L@@", W("about.html#contact", "Get in touch")))
-    body = body.replace("@@CONTACT@@", contact_section())
+""".replace("@@L@@", W("#inquiry", "Get in touch")))
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "team.html", "Team — Urimor",
@@ -499,14 +519,6 @@ def page_team():
 
 
 def page_about():
-    items = []
-    for year, title, points in C.TRACK:
-        li = "".join("<li>%s</li>" % p for p in points)
-        items.append('<li class="track__item" data-reveal>'
-                     '<p class="track__year">%s</p>'
-                     '<div><h3 class="heading-s">%s</h3><ul class="track__list">%s</ul></div>'
-                     '</li>' % (year, title, li))
-
     body = """@@OPENER@@
 
   <section class="section">
@@ -531,7 +543,7 @@ def page_about():
     <div class="wrap">
       <div class="grid">
         @@THEAD@@
-        <ol class="track">@@ITEMS@@</ol>
+        @@ITEMS@@
       </div>
     </div>
   </section>
@@ -549,7 +561,7 @@ def page_about():
     </div>
   </section>
 
-@@CONTACT@@"""
+@@INQUIRY@@"""
     body = body.replace("@@OPENER@@", pagehead(
         "About",
         "A Mongolian company",
@@ -558,10 +570,10 @@ def page_about():
         "Track record",
         "What the founders have done, in order. Appointments and contributions, not "
         "projects we own."))
-    body = body.replace("@@ITEMS@@", "".join(items))
+    body = body.replace("@@ITEMS@@", track_list())
     body = body.replace("@@PHEAD@@", sechead("Team", "Six people, in Ulaanbaatar and abroad."))
     body = body.replace("@@TLINK@@", W("team.html", "Meet the team"))
-    body = body.replace("@@CONTACT@@", contact_section())
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "about.html", "About — Urimor",
@@ -595,14 +607,14 @@ def page_news():
     </div>
   </section>
 
-@@CONTACT@@"""
+@@INQUIRY@@"""
     body = body.replace("@@OPENER@@", pagehead(
         "News",
         "News and notes",
         "Occasional writing from the founders on solar in Mongolia, mine land, and the policy and finance around both."))
     body = body.replace("@@ARTICLE@@", article)
-    body = body.replace("@@L@@", W("about.html#contact", "Contact us"))
-    body = body.replace("@@CONTACT@@", contact_section())
+    body = body.replace("@@L@@", W("#inquiry", "Contact us"))
+    body = body.replace("@@INQUIRY@@", inquiry_section())
 
     return parts.page(
         "news.html", "News — Urimor",

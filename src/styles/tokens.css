@@ -59,7 +59,7 @@
   --radius-none: 0px;
   --radius-disc: 999px;
 
-  --font-sans: Archivo, 'Golos Text', Arial, sans-serif;
+  --font-sans: 'Archivo Variable', Archivo, 'Golos Text', Arial, sans-serif;
 
   /* The system's fixed sizes, kept as the desktop target. */
   --text-display-xl: 800 88px/0.94 var(--font-sans);

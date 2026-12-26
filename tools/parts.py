@@ -8,7 +8,9 @@ literal percent signs.
 SITE = "Urimor"
 LEGAL = "Urimor Terra Development LLC"
 TAGLINE = "Powering green transition"
-EMAIL = "hello@urimorterra.com"
+EMAILS = ["anu@urimor.mn", "naranzaya@urimor.mn"]
+ADDRESS = "Diplomat Office 300<br>Ulaanbaatar, Mongolia"
+MAILTO = "mailto:%s?subject=Inquiry" % ",".join(EMAILS)
 
 # Five links and one action, which is what the Header component allows.
 NAV = [
@@ -66,7 +68,7 @@ def header(current):
     <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="sitenav" aria-label="Menu"><span></span></button>
     <nav class="u-header__nav" id="sitenav" data-nav aria-label="Main">
       @@ITEMS@@
-      <a class="u-btn u-btn--small u-header__action" href="about.html#contact">Contact us</a>
+      <a class="u-btn u-btn--small u-header__action" href="@@INQUIRE@@">Contact us</a>
     </nav>
   </header>
 """.replace("@@ITEMS@@", "\n      ".join(items)).replace("@@LOGO@@", LOGO_INLINE)
@@ -102,12 +104,11 @@ FOOTER = """  <footer class="footer" data-theme="dark" id="footer">
           <a href="about.html">About</a>
           <a href="team.html">Team</a>
           <a href="news.html">News</a>
-          <a href="about.html#contact">Contact</a>
         </nav>
         <div class="footer__col">
           <h2>Office</h2>
-          <p class="body-s">@@LEGAL@@<br>Ulaanbaatar, Mongolia</p>
-          <a class="u-link" href="mailto:@@EMAIL@@">@@EMAIL@@</a>
+          <p class="body-s">@@LEGAL@@<br>@@ADDRESS@@</p>
+          @@EMAILS@@
         </div>
         <div class="footer__base">
           <span>&copy; <span data-year>2026</span> @@LEGAL@@</span>
@@ -130,5 +131,9 @@ def page(path, title, desc, body, current, entry="src/js/main.js"):
     out += '  <main id="main">\n' + body + "  </main>\n"
     out += FOOTER
     out = out.replace("@@FOOTERLOGO@@", FOOTER_LOGO)
-    out = out.replace("@@TAGLINE@@", TAGLINE).replace("@@LEGAL@@", LEGAL).replace("@@EMAIL@@", EMAIL)
+    out = out.replace("@@TAGLINE@@", TAGLINE).replace("@@LEGAL@@", LEGAL).replace("@@ADDRESS@@", ADDRESS)
+    out = out.replace("@@MAILTO@@", MAILTO).replace("@@EMAILS@@", "\n          ".join(
+        '<a class="u-link" href="mailto:%s">%s</a>' % (e, e) for e in EMAILS))
+    # Pages with the inquiry band go to their own; the rest go to About's.
+    out = out.replace("@@INQUIRE@@", "#inquiry" if 'id="inquiry"' in body else "about.html#inquiry")
     return out

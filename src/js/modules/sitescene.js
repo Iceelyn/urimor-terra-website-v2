@@ -10,7 +10,8 @@ import { gsap, reduced } from './motion.js';
  * the wind, and red/cyan fringing that opens up as the camera moves.
  *
  * It plays through once when the page opens, from pit to working site, and
- * then stays there with only the wind and the turbines moving.
+ * then stays there with only the wind and the turbines moving. On the
+ * homepage (data-site-scene="running") it is the working site throughout.
  *
  * The pit is not an invented shape. It is the design system's own section
  * (site-life-on-black.svg) turned about its centre: half-widths of 68, 40
@@ -445,7 +446,7 @@ const VIEWS = [
 
 /* ——— The scene ——————————————————————————————————————— */
 
-function createSiteScene(host) {
+function createSiteScene(host, running) {
   const canvas = document.createElement('canvas');
   canvas.className = 'sitescene';
   let gl = null;
@@ -512,7 +513,7 @@ function createSiteScene(host) {
     reach = wide ? Math.max(0.93, 1.62 / aspect) : Math.max(1, 0.92 / aspect);
   };
 
-  let stage = 0, wanted = 0, intro = 0, scanT = 0, speed = 0;
+  let stage = running ? 4 : 0, wanted = stage, intro = running ? 1 : 0, scanT = 0, speed = 0;
   let pace = 16, held = 0;
   let px = 0, py = 0, tx = 0, ty = 0, time = 0, last = 0, raf = 0, seen = false;
 
@@ -528,9 +529,9 @@ function createSiteScene(host) {
 
     /* A machine that cannot keep up gets a coarser picture, not a slower
        one: first fewer pixels, then no fringe. The change shows, so it is
-       only made while the dust is still gathering or out of sight. */
+       only made in the first moments or out of sight. */
     pace += (Math.min(raw, 100) - pace) * 0.05;
-    if (++held > 30 && pace > 28 && intro < 1) coarser();
+    if (++held > 30 && pace > 28 && time < 2.4) coarser();
     /* Resizing empties the canvas, so it is done here, just before drawing. */
     if (stale) { stale = false; resize(); }
     time += dt;
@@ -616,12 +617,16 @@ function createSiteScene(host) {
 
 export function initSiteScene() {
   const host = document.querySelector('[data-site-scene]');
-  if (!host || reduced) return;
+  if (!host) return;
+  /* The fallback graphic is hidden until it is known to be needed. */
+  if (reduced) { host.classList.add('is-off'); return; }
   /* The host needs its size before the canvas is made to fit it. */
   const hero = host.closest('.hero');
   hero.classList.add('has-scene');
-  const scene = createSiteScene(host);
-  if (!scene) { hero.classList.remove('has-scene'); return; }
+  const running = host.dataset.siteScene === 'running';
+  const scene = createSiteScene(host, running);
+  if (!scene) { hero.classList.remove('has-scene'); host.classList.add('is-off'); return; }
+  if (running) return;
   const at = { s: 0 };
   /* On a phone the drawing starts below the words, so it waits until enough
      of it is on screen to be watched. */

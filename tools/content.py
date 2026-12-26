@@ -113,21 +113,13 @@ FOUNDERS = [
         photo="media/team/anu-ganbold.jpg", initials="AG",
         name="Anu Ganbold", role="Chief Executive Officer, Co-founder",
         line="Sales and supply",
-        bio=("Anu runs sales, sourcing and customer relationships. She spent two years "
-             "in business development in Mongolia's mining sector and three years "
-             "importing drilling equipment across the China&ndash;Mongolia border. She "
-             "attended the Tsinghua Youth Dialogue 2026 and the Student Energy Summit "
-             "in the UAE."),
+        bio="",
     ),
     dict(
         photo="media/team/naranzaya-batsaikhan.jpg", initials="NB",
         name="Naranzaya Batsaikhan", role="Chief Technology Officer, Co-founder",
         line="Technology and partnerships",
-        bio=("Naranzaya runs our software work and our institutional contacts. She is "
-             "Head of IT at Khurungiin Unelgeenii Tuv, sits on the UNICEF Generation "
-             "Unlimited Global Leadership Council, and was a UNFCCC COP28 youth "
-             "negotiator. She is finishing a BSc in Software Development at the "
-             "National University of Mongolia."),
+        bio="",
     ),
 ]
 
