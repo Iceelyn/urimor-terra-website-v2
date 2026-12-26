@@ -195,21 +195,29 @@ def figure(src, alt, w, h, note="", visualisation=False, cutout=False):
             '  </figure>\n' % (cls, src, alt, w, h, caption))
 
 
-def pagehead(eyebrow, title, lead, extra="", scene=""):
-    """The opener every inner page uses: words on black, the rise beneath.
+SCENE_NOTE = ("Illustration: a closed pit becoming a working site. Urimor has no site in "
+              "generation today.")
 
-    The rise is the system's cover graphic. It is shown whole and pushed
-    right, so the climb is never cropped through.
 
-    `scene` is the note for the particle illustration, on the page that has
-    it. The rise stays in the markup and shows wherever the scene cannot run.
+def site_scene(foot=""):
+    """The particle illustration, for an opener marked hero--scene.
+
+    The rise, the system's cover graphic, waits in the same box and stays
+    there wherever the scene cannot run, so nothing moves when it starts.
     """
-    if scene:
-        art = ('\n    <div class="hero__scene" data-site-scene aria-hidden="true"></div>'
-               '<div class="wrap"><p class="caption hero__note u-muted">%s</p></div>' % scene)
-    else:
-        art = ""
-    return """  <section class="hero hero--inner slab" data-theme="dark" data-hero>
+    return """<div class="hero__scene" data-site-scene aria-hidden="true">
+      <img class="hero__rise" src="brand/rise-on-black.svg" alt="" width="1440" height="800">
+    </div>
+    <div class="wrap hero__foot">%s<p class="caption hero__note u-muted">%s</p></div>""" % (foot, SCENE_NOTE)
+
+
+def pagehead(eyebrow, title, lead, extra="", scene=False):
+    """The opener every inner page uses: words on black, and beneath them the
+    rise, shown whole and pushed right, or the particle illustration."""
+    art = site_scene() if scene else (
+        '<img class="hero__art" src="brand/rise-on-black.svg" alt="" width="1440" height="800" '
+        'aria-hidden="true">')
+    return """  <section class="hero hero--inner@@KIND@@ slab" data-theme="dark" data-hero>
     <span class="hero__run" data-run aria-hidden="true"></span>
     <div class="wrap hero__grid">
       <div class="grid">
@@ -221,15 +229,15 @@ def pagehead(eyebrow, title, lead, extra="", scene=""):
         </div>
       </div>
     </div>
-    <img class="hero__art" src="brand/rise-on-black.svg" alt="" width="1440" height="800" aria-hidden="true">@@SCENE@@
+    @@ART@@
   </section>
-""".replace("@@SCENE@@", art).replace("@@EYEBROW@@", eyebrow).replace("@@TITLE@@", title) \
+""".replace("@@KIND@@", " hero--scene" if scene else "").replace("@@ART@@", art) \
+   .replace("@@EYEBROW@@", eyebrow).replace("@@TITLE@@", title) \
    .replace("@@LEAD@@", lead).replace("@@EXTRA@@", extra)
 
 
 def page_index():
-    body = """  <section class="hero hero--shot slab" data-theme="dark" data-hero>
-    <img class="hero__shot" src="media/brand/turbine-dusk.jpg" alt="" width="924" height="1215" aria-hidden="true" fetchpriority="high">
+    body = """  <section class="hero hero--scene slab" data-theme="dark" data-hero>
     <span class="hero__run" data-run aria-hidden="true"></span>
     <div class="wrap hero__grid">
       <div class="grid">
@@ -243,12 +251,9 @@ def page_index():
             <a class="u-btn u-btn--secondary" href="approach.html">Read our approach</a>
           </div>
         </div>
-        <div class="hero__aside" data-hero-fade>
-          <p class="hero__tag">Ulaanbaatar, Mongolia</p>
-          <p class="body-s u-muted">@@LEGAL@@, registered 2026.</p>
-        </div>
       </div>
     </div>
+    @@SCENE@@
   </section>
 
   <section class="section">
@@ -271,6 +276,8 @@ def page_index():
 @@NEWS@@
 @@CONTACT@@"""
 
+    body = body.replace("@@SCENE@@", site_scene(
+        '<p class="caption">Ulaanbaatar, Mongolia. @@LEGAL@@, registered 2026.</p>'))
     body = body.replace("@@ENGINES@@", engines_section())
     body = body.replace("@@SEGMENTS@@", seglist(
         C.SEGMENTS, "Where we build",
@@ -368,8 +375,7 @@ def page_approach():
         "Approach",
         "Land that has already been used",
         "A closed mine is cleared ground with roads and a grid connection on it. That is a head start, and it is why we start there.",
-        scene="Illustration: a closed pit becoming a working site. Urimor has no site in "
-              "generation today."))
+        scene=True))
     body = body.replace("@@PRINCIPLES@@", principles_section())
     body = body.replace("@@HEAD@@", sechead(
         "What the evidence says",

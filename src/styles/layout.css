@@ -28,14 +28,6 @@
 
 .hero__grid { position: relative; flex: 1; display: flex; align-items: center; }
 .hero__content { grid-column: 1 / span 9; }
-.hero__aside {
-  grid-column: 10 / span 3;
-  align-self: end;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
 .hero__title { margin-bottom: var(--space-6); }
 .hero__lead { margin-bottom: var(--space-7); max-width: 40ch; }
 
@@ -43,13 +35,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-}
-
-.hero__tag {
-  font: var(--text-caption);
-  color: var(--ink-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* The blue row runs once along the foot of the opener, front to back. */
@@ -70,9 +55,7 @@
 
 @media (max-width: 900px) {
   .hero { padding-block: var(--space-9) 0; }
-  .hero__content,
-  .hero__aside { grid-column: 1 / -1; }
-  .hero__aside { margin-top: var(--space-7); align-self: start; }
+  .hero__content { grid-column: 1 / -1; }
   .hero__art { height: clamp(150px, 42vw, 260px); margin-top: var(--space-8); }
 }
 
@@ -455,71 +438,6 @@
   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---- The opener on a photograph -----------------------------------------
-   turbine-dusk.jpg is a portrait picture: one white turbine against a wide
-   dark sky, with the horizon in its lower third. So it is not stretched
-   across the opener. Above 900px it stands in a panel on the right at close
-   to its own proportions, and the words sit on plain black beside it, with
-   nothing laid over either. Below that the viewport is portrait too, so the
-   picture fills the opener and the words sit over its darkest part. */
-
-.hero--shot { min-height: min(86vh, 860px); }
-
-.hero__shot {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* keep the turbine and the horizon, which sit low in the frame */
-  object-position: 50% 72%;
-  z-index: 0;
-}
-
-/* Below 901px the picture is a band under the words, not a backdrop:
-   the same rule as the panel above, turned by ninety degrees. Nothing is
-   laid over the photograph and nothing is laid over the text. */
-@media (max-width: 900px) {
-  .hero--shot { min-height: 0; padding-bottom: 0; }
-
-  .hero__shot {
-    position: static;
-    order: 2;
-    width: 100%;
-    height: clamp(280px, 68vw, 400px);
-    /* low enough to carry the tower and the horizon, not the rotor alone */
-    object-position: 50% 86%;
-    margin-top: var(--space-8);
-  }
-
-  .hero--shot .hero__grid { order: 1; }
-  .hero--shot .hero__run { order: 0; }
-}
-
-.hero--shot .hero__grid { position: relative; z-index: 2; }
-.hero--shot .hero__run { z-index: 2; }
-
-@media (min-width: 901px) {
-  /* The panel: the picture keeps its own shape and the text clears it. */
-  .hero__shot {
-    inset: 0 0 0 auto;
-    width: clamp(300px, 34vw, 520px);
-    object-position: 50% 62%;
-  }
-
-  /* Only the picture's own left edge is feathered into the slab, so the
-     join does not read as a hard rectangle. Nothing covers the words. */
-  .hero--shot::after {
-    inset: 0 0 0 auto;
-    width: clamp(300px, 34vw, 520px);
-    background: linear-gradient(to right, var(--black) 0%, rgba(10, 10, 10, 0) 22%);
-  }
-
-  /* Every word in the opener clears the panel: the picture is beside the
-     text, never under it. */
-  .hero--shot .hero__grid { padding-right: clamp(316px, 35vw, 536px); }
-}
-
 /* ---- The opener on the inner pages ---------------------------------------
    Shorter than the homepage, and carrying the rise: the system's cover
    graphic, shown whole and pushed right so the climb is never cropped. */
@@ -611,33 +529,50 @@
 .hero--inner > .hero__art { position: relative; z-index: 1; }
 .hero--inner > .hero__run { z-index: 1; }
 
-/* ——— The site scene, in the Approach opener ——————————————
+/* ——— An opener with the site scene ——————————————————————
    Wide: the drawing fills the slab and stands right of the words.
-   Narrow: the words come first and it has a block beneath them. */
+   Narrow: the words come first and it has a block beneath them. The box
+   and the graphic in it are there before any script runs. */
 
-.hero__scene,
-.hero__note { display: none; }
-
-.has-scene .hero__art { display: none; }
-.has-scene .hero__scene { display: block; }
-.has-scene .hero__note { display: block; padding-block: var(--space-5) var(--space-6); }
+.hero__scene { position: relative; height: clamp(320px, 88vw, 560px); }
+.hero__rise { position: absolute; right: 0; bottom: 0; width: auto; height: 60%; max-width: none; }
+.has-scene .hero__rise { display: none; }
 .sitescene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
+.hero__foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-5) var(--space-6);
+}
+
+/* The note describes the scene, so it only speaks when there is one. */
+.hero__note { visibility: hidden; }
+.has-scene .hero__note { visibility: visible; }
+
+.hero--scene .hero__grid { z-index: 1; }
+
 @media (min-width: 901px) {
-  .hero--inner.has-scene { min-height: min(calc(100vh - var(--header-h)), 860px); }
-  .has-scene .hero__scene { position: absolute; inset: 0; }
-  .has-scene .hero__content { grid-column: 1 / span 5; }
+  .hero--scene { min-height: min(calc(100vh - var(--header-h)), 860px); }
+  .hero--scene .hero__scene { position: absolute; inset: 0; height: auto; }
+  .hero--scene .hero__content { grid-column: 1 / span 6; }
+  .hero--scene .hero__rise { height: 46%; }
+
   /* Keeps the ground behind the words dark. */
-  .has-scene .hero__scene::after {
+  .hero__scene::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to right, rgba(10, 10, 10, 0.88) 30%, transparent 52%);
+    background: linear-gradient(to right, rgba(10, 10, 10, 0.88) 32%, transparent 54%);
   }
 }
 
 @media (max-width: 900px) {
-  .has-scene .hero__scene { position: relative; height: clamp(320px, 88vw, 560px); }
-  .hero--inner { padding-top: var(--space-8); }
-  .has-scene .hero__lead { margin-bottom: var(--space-5); }
+  .hero--inner,
+  .hero--scene { padding-top: var(--space-8); }
+  .hero--scene .hero__lead { margin-bottom: var(--space-6); }
+  .hero__scene { margin-top: var(--space-6); }
+  .hero--inner .hero__scene { margin-top: 0; }
 }

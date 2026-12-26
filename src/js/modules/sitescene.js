@@ -507,7 +507,7 @@ function createSiteScene(host) {
     const aspect = w / h, wide = w > 900;
     /* Wide: the subject stands to the right of the words. Narrow: it has a
        block of its own beneath them. */
-    project(proj, 35, aspect, wide ? 0.4 : 0, wide ? -0.08 : 0);
+    project(proj, 35, aspect, wide ? 0.45 : 0, wide ? -0.08 : 0);
     /* Stand far enough back for the whole rim to fit its share. */
     reach = wide ? Math.max(0.93, 1.62 / aspect) : Math.max(1, 0.92 / aspect);
   };
@@ -612,5 +612,12 @@ export function initSiteScene() {
   const scene = createSiteScene(host);
   if (!scene) { hero.classList.remove('has-scene'); return; }
   const at = { s: 0 };
-  gsap.to(at, { s: 4, duration: 9, delay: 2.4, ease: 'sine.inOut', onUpdate: () => scene.to(at.s) });
+  /* On a phone the drawing starts below the words, so it waits until enough
+     of it is on screen to be watched. */
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    gsap.to(at, { s: 4, duration: 9, delay: 2.4, ease: 'sine.inOut', onUpdate: () => scene.to(at.s) });
+  }, { threshold: 0.4 });
+  io.observe(host);
 }
