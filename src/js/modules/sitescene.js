@@ -498,7 +498,7 @@ function createSiteScene(host) {
   gl.clearColor(10 / 255, 10 / 255, 10 / 255, 1);      // --black
 
   const proj = new Float32Array(16), view = new Float32Array(16);
-  let w = 1, h = 1, dpr = 1, reach = 1, cap = 2;
+  let w = 1, h = 1, dpr = 1, reach = 1, cap = 2, stale = false;
   const resize = () => {
     w = Math.max(1, host.clientWidth); h = Math.max(1, host.clientHeight);
     dpr = Math.min(window.devicePixelRatio || 1, cap);
@@ -516,15 +516,23 @@ function createSiteScene(host) {
   let pace = 16, held = 0;
   let px = 0, py = 0, tx = 0, ty = 0, time = 0, last = 0, raf = 0, seen = false;
 
+  const coarser = () => {
+    if (cap > 0.75) { cap = cap > 1 ? 1 : 0.75; stale = true; }
+    held = 0; pace = 16;
+  };
+
   const draw = (now) => {
     raf = requestAnimationFrame(draw);
     const raw = Math.max(0, now - last);   // the first frame can predate the start
     const dt = Math.min(0.05, raw / 1000 || 0); last = now;
 
     /* A machine that cannot keep up gets a coarser picture, not a slower
-       one: first fewer pixels, then no fringe. */
+       one: first fewer pixels, then no fringe. The change shows, so it is
+       only made while the dust is still gathering or out of sight. */
     pace += (Math.min(raw, 100) - pace) * 0.05;
-    if (++held > 60 && pace > 28 && cap > 0.75) { cap = cap > 1 ? 1 : 0.75; held = 0; pace = 16; resize(); }
+    if (++held > 30 && pace > 28 && intro < 1) coarser();
+    /* Resizing empties the canvas, so it is done here, just before drawing. */
+    if (stale) { stale = false; resize(); }
     time += dt;
     intro = Math.min(1, intro + dt / 2.4);
 
@@ -586,12 +594,15 @@ function createSiteScene(host) {
 
   const run = (on) => {
     if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(draw); }
-    if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!on && raf) {
+      cancelAnimationFrame(raf); raf = 0;
+      if (held > 30 && pace > 28) coarser();
+    }
   };
 
   host.prepend(canvas);
   resize();
-  new ResizeObserver(resize).observe(host);
+  new ResizeObserver(() => { stale = true; }).observe(host);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen); }).observe(host);
   if (window.matchMedia('(hover: hover)').matches) {
     window.addEventListener('pointermove', (e) => {

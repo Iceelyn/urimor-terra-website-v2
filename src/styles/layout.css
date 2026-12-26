@@ -44,7 +44,7 @@
   bottom: 0;
   height: 4px;
   width: 100%;
-  background: var(--blue);
+  background: rgba(0, 87, 255, 0.99);   /* --blue, not quite solid: see .u-header */
   transform-origin: left center;
   transform: scaleX(0);
 }

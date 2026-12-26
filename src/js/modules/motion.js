@@ -8,13 +8,10 @@
    ============================================================ */
 
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export { gsap, ScrollTrigger };
+export { gsap };
 
 /* Wrap each word in a span so a headline can rise line by line. Classes on
    ancestors are copied onto each word, so inline accents survive. */

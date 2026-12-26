@@ -80,6 +80,7 @@
 /* ——— Header ———————————————————————————————— */
 
 .u-header {
+  --bar: rgba(10, 10, 10, 0.99);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -89,7 +90,12 @@
   height: var(--header-h);
   padding: 0 var(--margin);
   border-bottom: 1px solid var(--line);
-  background: var(--ground);
+  /* Never fully opaque. Where a solid bar covers the top of an animated
+     canvas, Chrome skips painting the canvas's bottom edge by the same
+     amount, and the drawing flickers as the page is scrolled. */
+  background: var(--bar);
+  /* Covers the hairline a sticky bar can leave above it at 125% scaling. */
+  box-shadow: 0 -2px 0 var(--black);
   color: var(--ink);
 }
 
@@ -169,7 +175,7 @@
     align-items: stretch;
     gap: 0;
     padding: var(--space-4) var(--margin) var(--space-7);
-    background: var(--ground);
+    background: var(--bar);
     border-bottom: 1px solid var(--line);
     transform: translateY(-8px);
     opacity: 0;

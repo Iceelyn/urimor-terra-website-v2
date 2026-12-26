@@ -15,7 +15,7 @@ import '@fontsource/golos-text/cyrillic-ext-400.css';
 
 import '../styles/main.css';
 
-import { ScrollTrigger, reduced, splitLines, initReveals, initCounters, initRun, gsap } from './modules/motion.js';
+import { reduced, splitLines, initReveals, initCounters, initRun, gsap } from './modules/motion.js';
 import { initMenu, initYear, initAnchors } from './modules/ui.js';
 import { initSiteScene } from './modules/sitescene.js';
 import { initOpenerField } from './modules/openerfield.js';
@@ -58,12 +58,6 @@ function boot() {
   initOpenerField();
   initShowcaseVideo();
   initHero();
-
-  // Re-measure once the webfonts land, so split lines and pins sit right.
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
-  }
-  window.addEventListener('load', () => ScrollTrigger.refresh());
 }
 
 if (document.readyState === 'loading') {
