@@ -18,6 +18,7 @@ import '../styles/main.css';
 import { ScrollTrigger, reduced, splitLines, initReveals, initCounters, initRun, gsap } from './modules/motion.js';
 import { initMenu, initYear, initAnchors } from './modules/ui.js';
 import { initStageSeq } from './modules/stageseq.js';
+import { initOpenerField } from './modules/openerfield.js';
 import { initShowcaseVideo } from './modules/video.js';
 
 document.documentElement.classList.remove('no-js');
@@ -54,6 +55,7 @@ function boot() {
   initCounters();
   initRun();
   initStageSeq();
+  initOpenerField();
   initShowcaseVideo();
   initHero();
 

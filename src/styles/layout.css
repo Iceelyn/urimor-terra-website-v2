@@ -735,3 +735,276 @@
   border: 1px solid var(--line);
   padding: 2px 8px;
 }
+
+/* ===========================================================
+   THE PARTICLE FIELD
+   Ported from Orano's innovation experience. The canvas sits
+   behind the stage sequence; the drawings stay in front of it.
+   =========================================================== */
+
+.stageseq { position: relative; overflow: hidden; }
+
+.stageseq__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The faint column grid Orano rules its screen with. */
+.stageseq__cols {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.055) 0 1px,
+    transparent 1px calc(100% / 8)
+  );
+  opacity: 0;
+  transition: opacity 1200ms ease;
+}
+
+.stageseq.has-field .stageseq__cols { opacity: 1; }
+
+/* Everything above the field. */
+.stageseq__pin > .wrap,
+.stageseq__viewport,
+.stageseq__step { position: relative; z-index: 1; }
+
+/* ---- The step chip ------------------------------------------------------
+   Orano counts its slides in a small hatched plate at the top of the
+   screen. The hatching is drawn, not an image. */
+
+.stageseq__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  margin: 0 auto var(--space-6);
+  padding: var(--space-3) var(--space-5);
+  font: var(--text-control);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.07) 0 1px,
+    transparent 1px 7px
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --ink-blue is the system's blue for text on a ground; --blue is for
+   blue surfaces and does not carry AA as small type on black. */
+.stageseq__step b { color: var(--ink-blue); font-weight: 600; }
+.stageseq__step i { width: 34px; height: 1px; background: currentColor; opacity: 0.5; }
+
+/* ---- The circled arrow --------------------------------------------------- */
+
+.stageseq__next {
+  grid-column: 11 / -1;
+  justify-self: end;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 200ms ease, opacity 200ms ease, transform 200ms ease;
+}
+
+.stageseq__next svg { width: 40px; height: 40px; }
+.stageseq__next:hover:not(:disabled) { color: var(--ink-blue); transform: translateX(3px); }
+.stageseq__next:disabled { opacity: 0.25; cursor: default; }
+
+/* ---- Chromatic offset ----------------------------------------------------
+   Orano fringes its distant geometry in red and cyan. Here it sits on the
+   drawing, barely there at rest and opening up while the track is moving,
+   which is when their own offset is widest. */
+
+.js .stageslide__art svg {
+  filter:
+    drop-shadow(0.6px 0 0 rgba(255, 0, 72, 0.32))
+    drop-shadow(-0.6px 0 0 rgba(0, 206, 255, 0.32));
+  transition: filter 600ms ease;
+}
+
+.js .stageseq.is-moving .stageslide__art svg {
+  filter:
+    drop-shadow(2.4px 0 0 rgba(255, 0, 72, 0.5))
+    drop-shadow(-2.4px 0 0 rgba(0, 206, 255, 0.5));
+  transition: filter 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .stageslide__art svg,
+  .js .stageseq.is-moving .stageslide__art svg { filter: none; transition: none; }
+  .stageseq__cols { display: none; }
+}
+
+/* On the dark slab the field is the ground the drawings stand on, so the
+   art boxes lose their own fill and let it through. The system's on-black
+   artwork is drawn in white, which reads over the corridor without help. */
+.stageseq .stageslide__art { background: transparent; }
+
+/* A faint vignette, so the corridor falls away at the edges of the slab
+   rather than stopping at a hard line. */
+.stageseq__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 94% 88% at 50% 48%,
+    transparent 0%, transparent 62%, rgba(10, 10, 10, 0.6) 100%);
+}
+
+/* ---- The pinned block fits the viewport ---------------------------------
+   A pinned section taller than the screen strands its own rail below the
+   fold. Above 901px the block is exactly the height of the viewport, and
+   the drawing takes whatever vertical space the words leave rather than
+   being guessed at in vh. */
+
+@media (min-width: 901px) {
+  .stageseq { padding-block: 0; }
+
+  .stageseq__pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-5);
+    height: 100vh;
+    /* The header is sticky, so the pinned block has to start below it or
+       the section title is clipped by it. */
+    padding-block: calc(var(--header-h) + var(--space-5)) var(--space-6);
+  }
+
+  .stageseq__pin > .wrap { flex: none; }
+  .stageseq__step { flex: none; margin-bottom: 0; }
+  .stageseq__viewport { flex: 1 1 auto; min-height: 0; }
+
+  .stageseq__track,
+  .stageseq .stageslide { height: 100%; }
+
+  /* Drawing on the left, words on the right, the way Orano sets its own
+     slides out. Stacking them made the text taller than the artwork and
+     squeezed the drawing down to a strip. */
+  .stageseq .stageslide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-8);
+    min-height: 0;
+  }
+
+  .stageseq .stageslide__no { grid-area: 1 / 1 / 2 / 3; }
+  .stageseq .stageslide__art { grid-area: 2 / 1 / 4 / 2; }
+  .stageseq .stageslide h3 { grid-area: 2 / 2 / 3 / 3; align-self: end; }
+  .stageseq .stageslide__body { grid-area: 3 / 2 / 4 / 3; margin-top: var(--space-5); }
+
+  /* The drawing is what gives: it keeps its proportions and sizes itself
+     to the gap left over, so the sequence clears a short laptop screen
+     without the rail sliding off the bottom. */
+  .stageseq .stageslide__art {
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+    align-self: center;
+    justify-self: start;
+    aspect-ratio: 160 / 116;
+  }
+
+}
+
+@media (min-width: 901px) and (max-height: 840px) {
+  /* On a very short screen the section intro goes before the drawing does. */
+  .stageseq__head .body { display: none; }
+  .stageseq .stageslide__body { display: none; }
+}
+
+/* The field on the inner-page openers: behind the rise, under the words. */
+.hero--inner { position: relative; overflow: hidden; }
+
+.hero__field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+    rgba(10, 10, 10, 0.82) 0%, rgba(10, 10, 10, 0.35) 55%, rgba(10, 10, 10, 0.75) 100%);
+}
+
+.hero--inner > .wrap,
+.hero--inner > .hero__art,
+.hero--inner > .hero__run { position: relative; z-index: 1; }
+
+/* ---- Text over the field -------------------------------------------------
+   The field puts bright specks anywhere, including under small muted type,
+   where a single one is enough to drop it under AA. Rather than thin the
+   field out, the words carry their own ground: a plate under the stage
+   label, and a soft wash down the column the body text sits in. Both are
+   dark on dark, so neither reads as a box. */
+
+.stageseq .stageslide__no {
+  width: max-content;
+  max-width: 100%;
+  padding: 3px 9px;
+  margin-left: -9px;
+  background: rgba(10, 10, 10, 0.88);
+}
+
+@media (min-width: 901px) {
+  .stageseq .stageslide { position: relative; }
+
+  .stageseq .stageslide::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 50%;
+    background: linear-gradient(to right, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, 0.9) 22%);
+    pointer-events: none;
+  }
+
+  .stageseq .stageslide > * { position: relative; }
+}
+
+@media (max-width: 900px) {
+  /* Stacked, so the wash runs under the whole text block instead. */
+  .stageseq .stageslide h3,
+  .stageseq .stageslide__body {
+    background: rgba(10, 10, 10, 0.88);
+    box-shadow: 0 0 0 9px rgba(10, 10, 10, 0.88);
+  }
+}
+
+@media (max-width: 900px) {
+  /* Eight columns across a phone is a lot of line for the width. The stop
+     is a percentage of the gradient's own box, so the count has to be
+     written out rather than scaled with background-size. */
+  .stageseq__cols {
+    background-image: repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.05) 0 1px,
+      transparent 1px calc(100% / 4)
+    );
+  }
+}
