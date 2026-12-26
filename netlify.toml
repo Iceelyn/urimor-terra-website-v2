@@ -15,6 +15,37 @@
   to = "/mine-to-value-demo.html"
   status = 200
 
+# Clean URLs for the rest of the pages, same mechanism.
+[[redirects]]
+  from = "/land-scan"
+  to = "/land-scan.html"
+  status = 200
+
+[[redirects]]
+  from = "/team"
+  to = "/team.html"
+  status = 200
+
+[[redirects]]
+  from = "/services"
+  to = "/services.html"
+  status = 200
+
+[[redirects]]
+  from = "/approach"
+  to = "/approach.html"
+  status = 200
+
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/news"
+  to = "/news.html"
+  status = 200
+
 # Alternative, if you would rather serve the prototype itself under your own
 # domain instead of framing it. Uncomment this block and comment out the one
 # above. Netlify fetches the demo and serves it as urimor.mn/mine-to-value-demo,
