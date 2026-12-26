@@ -7,10 +7,12 @@
    ============================================================ */
 
 import '@fontsource-variable/archivo/wght.css';
-import '@fontsource-variable/archivo/wght-italic.css';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
+/* Golos Text is here only to cover Mongolian Cyrillic, so only the
+   Cyrillic subsets load; Archivo covers the Latin text. */
+import '@fontsource/golos-text/cyrillic-400.css';
+import '@fontsource/golos-text/cyrillic-600.css';
+import '@fontsource/golos-text/cyrillic-800.css';
+import '@fontsource/golos-text/cyrillic-ext-400.css';
 
 import '../styles/main.css';
 

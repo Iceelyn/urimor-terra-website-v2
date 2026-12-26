@@ -1,5 +1,10 @@
 /* ============================================================
-   MOTION — scroll choreography.
+   MOTION — shared helpers.
+
+   The system allows one piece of signature motion: the blue row lights
+   up once, front to back, over 800ms, and nothing loops. Everything
+   here either respects that or is a plain entrance that the reduced
+   motion setting turns off.
    ============================================================ */
 
 import { gsap } from 'gsap';
@@ -7,220 +12,139 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Split an element's text into word spans wrapped in line masks.
-   Kept in-house so the markup stays predictable and re-splittable. */
+export { gsap, ScrollTrigger };
+
+/* Wrap each word in a span so a headline can rise line by line. Classes on
+   ancestors are copied onto each word, so inline accents survive. */
 export function splitLines(el) {
-  if (el.dataset.split === 'done') return [...el.querySelectorAll('.r-line > span')];
-  const html = el.innerHTML;
-  el.dataset.original = html;
-
-  // Wrap every word in its own span. Styling carried by inline tags
-  // (an italic <span class="serif">, say) is copied onto the word so it
-  // survives the regrouping into lines below.
-  const walk = (node, inherited) => {
-    [...node.childNodes].forEach((child) => {
-      if (child.nodeType === 3) {
-        if (!child.textContent.trim()) return;
-        const frag = document.createDocumentFragment();
-        child.textContent.split(/(\s+)/).forEach((chunk) => {
-          if (!chunk) return;
-          if (/^\s+$/.test(chunk)) { frag.appendChild(document.createTextNode(chunk)); return; }
-          const s = document.createElement('span');
-          s.className = inherited ? 'w ' + inherited : 'w';
-          s.textContent = chunk;
-          frag.appendChild(s);
-        });
-        node.replaceChild(frag, child);
-      } else if (child.nodeType === 1) {
-        if (child.tagName === 'BR') return;
-        walk(child, [inherited, child.className].filter(Boolean).join(' ').trim());
-      }
-    });
-  };
-  walk(el, '');
-
-  // Group words into visual lines by their offsetTop.
-  // Group words into visual lines. Horizontal position is the reliable
-  // signal here: a new line is where the text runs back to the left. Vertical
-  // offsets lie when a headline mixes fonts, because a serif and a sans word
-  // on the same line do not share an offsetTop.
-  const words = [...el.querySelectorAll('.w')];
-  if (!words.length) return [];
-  const lines = [];
-  let cur = null;
-  let lastLeft = null;
-  words.forEach((w) => {
-    const left = w.offsetLeft;
-    if (lastLeft === null || left < lastLeft) {
-      cur = [];
-      lines.push(cur);
-    }
-    lastLeft = left;
-    cur.push(w);
-  });
-
-  // Rebuild as masked lines.
-  const frag = document.createDocumentFragment();
-  lines.forEach((line) => {
-    const mask = document.createElement('span');
-    mask.className = 'r-line';
-    const inner = document.createElement('span');
-    line.forEach((w, i) => {
-      inner.appendChild(w);
-      if (i < line.length - 1) inner.appendChild(document.createTextNode(' '));
-    });
-    mask.appendChild(inner);
-    frag.appendChild(mask);
-  });
-  el.innerHTML = '';
-  el.appendChild(frag);
+  if (!el || el.dataset.split === 'done') return [];
   el.dataset.split = 'done';
-  return [...el.querySelectorAll('.r-line > span')];
-}
 
-/* ——— Headline reveals ——————————————————————— */
-export function initReveals() {
-  document.querySelectorAll('[data-split]').forEach((el) => {
-    const lines = splitLines(el);
-    if (!lines.length) return;
-    gsap.set(lines, { yPercent: 108 });
-    gsap.to(lines, {
-      yPercent: 0,
-      duration: reduced ? 0.01 : 1.05,
-      ease: 'expo.out',
-      stagger: 0.075,
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-    });
-  });
-
-  document.querySelectorAll('.r-up').forEach((el) => {
-    gsap.to(el, {
-      opacity: 1,
-      y: 0,
-      duration: reduced ? 0.01 : 0.95,
-      ease: 'expo.out',
-      delay: parseFloat(el.dataset.delay || 0),
-      scrollTrigger: { trigger: el.dataset.trigger ? el.closest(el.dataset.trigger) : el, start: 'top 90%', once: true },
-    });
-  });
-
-  document.querySelectorAll('.r-fade').forEach((el) => {
-    gsap.to(el, {
-      opacity: 1,
-      duration: reduced ? 0.01 : 1.2,
-      ease: 'power2.out',
-      delay: parseFloat(el.dataset.delay || 0),
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-    });
-  });
-
-  // Staggered groups
-  document.querySelectorAll('[data-stagger]').forEach((group) => {
-    const kids = [...group.children];
-    gsap.set(kids, { opacity: 0, y: 34 });
-    gsap.to(kids, {
-      opacity: 1,
-      y: 0,
-      duration: reduced ? 0.01 : 0.9,
-      ease: 'expo.out',
-      stagger: parseFloat(group.dataset.stagger) || 0.08,
-      scrollTrigger: { trigger: group, start: 'top 86%', once: true },
-    });
-  });
-
-  // Rules draw in
-  document.querySelectorAll('.r-rule').forEach((el) => {
-    gsap.to(el, {
-      scaleX: 1,
-      duration: reduced ? 0.01 : 1.3,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: el, start: 'top 95%', once: true },
-    });
-  });
-}
-
-/* ——— Numeric counters ——————————————————————— */
-export function initCounters() {
-  document.querySelectorAll('[data-count]').forEach((el) => {
-    const target = parseFloat(el.dataset.count);
-    const decimals = parseInt(el.dataset.decimals || '0', 10);
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-    const obj = { v: 0 };
-    const render = () => {
-      el.textContent = prefix + obj.v.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + suffix;
-    };
-    render();
-    gsap.to(obj, {
-      v: target,
-      duration: reduced ? 0.01 : 2.1,
-      ease: 'expo.out',
-      onUpdate: render,
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-    });
-  });
-}
-
-/* ——— Parallax ————————————————————————————— */
-export function initParallax() {
-  if (reduced) return;
-  document.querySelectorAll('[data-parallax]').forEach((el) => {
-    const amount = parseFloat(el.dataset.parallax) || 12;
-    gsap.fromTo(
-      el,
-      { yPercent: -amount / 2 },
-      {
-        yPercent: amount / 2,
-        ease: 'none',
-        scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true },
+  const words = [];
+  const walk = (node, classes) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3) {
+        const parts = child.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); continue; }
+          const w = document.createElement('span');
+          w.className = ['u-word', ...classes].join(' ');
+          w.style.display = 'inline-block';
+          w.textContent = part;
+          frag.appendChild(w);
+          words.push(w);
+        }
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1) {
+        walk(child, [...classes, ...child.classList]);
       }
-    );
+    }
+  };
+  walk(el, []);
+
+  // Measure every word BEFORE touching the DOM. Moving words as we go
+  // reflows the rest, and every later offsetLeft would be read in the new
+  // layout rather than the original one.
+  const lefts = words.map((w) => w.offsetLeft);
+
+  // Group by the left edge: a new line is where text runs back to the left.
+  const groups = [];
+  let lastLeft = Infinity;
+  words.forEach((w, i) => {
+    if (lefts[i] <= lastLeft) groups.push([]);
+    lastLeft = lefts[i];
+    groups[groups.length - 1].push(w);
   });
+
+  const lines = [];
+  for (const group of groups) {
+    const box = document.createElement('span');
+    box.className = 'u-line';
+    box.style.display = 'block';
+    box.style.overflow = 'hidden';
+    const inner = document.createElement('span');
+    inner.className = 'u-line__in';
+    inner.style.display = 'block';
+    box.appendChild(inner);
+    group[0].before(box);
+    for (const w of group) {
+      const next = w.nextSibling;
+      inner.appendChild(w);
+      if (next && next.nodeType === 3) inner.appendChild(next);
+    }
+    lines.push(inner);
+  }
+  return lines;
 }
 
-/* ——— Reading progress ————————————————————————— */
-export function initProgress() {
-  const bar = document.querySelector('[data-progress]');
-  if (!bar) return;
-  gsap.to(bar, {
-    scaleX: 1,
-    ease: 'none',
-    scrollTrigger: { start: 0, end: () => document.body.scrollHeight - window.innerHeight, scrub: 0.3 },
-  });
-}
+/* Plain entrance for anything marked data-reveal. */
+export function initReveals() {
+  const items = document.querySelectorAll('[data-reveal]');
+  if (!items.length) return;
 
-/* ——— Track record ————————————————————————————
-   A vertical, chronological list. The rail fills as you read down it
-   and each year lights up when it is reached. */
-export function initTrack() {
-  const track = document.querySelector('[data-track]');
-  if (!track) return;
-  const fill = track.querySelector('[data-track-fill]');
-  const items = [...track.querySelectorAll('.track__item')];
-
-  if (fill) {
-    gsap.to(fill, {
-      scaleY: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: track,
-        start: 'top 62%',
-        end: 'bottom 78%',
-        scrub: 0.4,
-      },
-    });
+  if (reduced || !('IntersectionObserver' in window)) {
+    items.forEach((el) => el.classList.add('is-in'));
+    return;
   }
 
-  items.forEach((item) => {
-    ScrollTrigger.create({
-      trigger: item,
-      start: 'top 72%',
-      onEnter: () => item.classList.add('is-reached'),
-      onLeaveBack: () => item.classList.remove('is-reached'),
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const delay = Number(e.target.dataset.reveal) || 0;
+      setTimeout(() => e.target.classList.add('is-in'), delay);
+      io.unobserve(e.target);
     });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+
+  items.forEach((el) => io.observe(el));
+}
+
+/* Count a figure up to its value, once. */
+export function initCounters() {
+  const items = document.querySelectorAll('[data-count]');
+  if (!items.length) return;
+
+  items.forEach((el) => {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target)) return;
+    const suffix = el.dataset.countSuffix || '';
+    if (reduced || !('IntersectionObserver' in window)) {
+      el.textContent = target + suffix;
+      return;
+    }
+    el.textContent = '0' + suffix;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const o = { v: 0 };
+      gsap.to(o, {
+        v: target,
+        duration: 1.1,
+        ease: 'power2.out',
+        onUpdate: () => { el.textContent = Math.round(o.v) + suffix; },
+      });
+    }, { threshold: 0.5 });
+    io.observe(el);
   });
 }
 
-export { ScrollTrigger, gsap, reduced };
+/* The one signature move: the blue row runs once, front to back. */
+export function initRun() {
+  const bars = document.querySelectorAll('[data-run]');
+  if (!bars.length) return;
+
+  bars.forEach((bar) => {
+    if (reduced) { bar.style.transform = 'scaleX(1)'; return; }
+    if (!('IntersectionObserver' in window)) { bar.style.transform = 'scaleX(1)'; return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      gsap.to(bar, { scaleX: 1, duration: 0.8, ease: 'power2.inOut' });
+    }, { threshold: 0.2 });
+    io.observe(bar);
+  });
+}

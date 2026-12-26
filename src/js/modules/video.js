@@ -11,7 +11,7 @@ export function initShowcaseVideo() {
   const video = document.querySelector('[data-demo-video]');
   if (!video) return;
 
-  const section = video.closest('.demofirst');
+  const section = video.closest('[data-demo-section]');
   const toggle = document.querySelector('[data-video-toggle]');
   const label = document.querySelector('[data-video-label]');
 

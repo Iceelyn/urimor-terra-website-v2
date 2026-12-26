@@ -1,148 +1,226 @@
 /* ============================================================
-   BASE / RESET
+   Urimor — base
+
+   Resets, the type scale and the grid. Every rectangle is square and
+   nothing carries a shadow or a gradient: the system allows neither.
    ============================================================ */
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--f-body);
-  font-size: var(--t-base);
-  font-weight: 400;
-  line-height: 1.55;
-  letter-spacing: -0.005em;
+  background: var(--ground);
+  color: var(--ink);
+  font: var(--text-body);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  text-rendering: optimizeLegibility;
 }
 
-body.is-locked { overflow: hidden; }
+h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote {
+  margin: 0;
+  padding: 0;
+}
 
-/* Anchored sections must clear the fixed header, however they are reached:
-   an in-page link, a cross-page hash, or the browser's own restore. */
-[id] { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
+ul, ol { list-style: none; }
 
-h1, h2, h3, h4, h5, p, figure, blockquote, dl, dd { margin: 0; }
-ul, ol { margin: 0; padding: 0; list-style: none; }
-img, svg, video, canvas { display: block; max-width: 100%; }
-/* The hidden attribute must win over any display value a component sets,
-   otherwise `display: grid` quietly un-hides it. */
+img, svg, video, canvas, picture {
+  display: block;
+  max-width: 100%;
+}
+
+/* The hidden attribute must beat any display value a component sets. */
 [hidden] { display: none !important; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-a { color: inherit; text-decoration: none; }
 
-:focus-visible {
-  outline: 2px solid var(--pv);
-  outline-offset: 3px;
-  border-radius: 1px;
+a { color: inherit; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
 }
 
-::selection { background: var(--pv); color: #060b13; }
-
-/* — Scrollbar ————————————————————————————— */
-@supports (scrollbar-color: red blue) {
-  html { scrollbar-color: var(--slate-2) var(--midnight); scrollbar-width: thin; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
-::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-track { background: var(--midnight); }
-::-webkit-scrollbar-thumb { background: var(--slate-2); }
-::-webkit-scrollbar-thumb:hover { background: var(--pv-deep); }
 
-/* — Typography primitives ————————————————— */
-.display {
-  font-family: var(--f-display);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.038em;
+::selection {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+
+/* ——— Type scale ————————————————————————————————
+   display-xl and display-l are the logo style: capitals, 800, tight.
+   Everything below them is sentence case. */
+
+.display-xl,
+.display-l {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  word-spacing: 0.09em;
   text-wrap: balance;
 }
-.display--tight { line-height: 0.86; letter-spacing: -0.045em; }
 
-.serif {
-  font-family: var(--f-serif);
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.01em;
+.display-xl { font-size: var(--size-display-xl); line-height: 0.94; }
+.display-l  { font-size: var(--size-display-l);  line-height: 0.98; }
+
+.heading-l,
+.heading-m,
+.heading-s,
+.figure {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  word-spacing: 0.04em;
+  text-wrap: balance;
 }
 
-.mono {
-  font-family: var(--f-mono);
-  font-size: var(--t-mono);
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
+.heading-l { font-size: var(--size-heading-l); line-height: 1.05; letter-spacing: -0.035em; }
+.heading-m { font-size: var(--size-heading-m); line-height: 1.12; letter-spacing: -0.03em; }
+.heading-s { font-size: var(--size-heading-s); line-height: 1.25; letter-spacing: -0.02em; }
+.figure    { font-size: var(--size-figure);    line-height: 1;    letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 
-.lede {
-  font-size: var(--t-lg);
+.lead {
+  font-size: var(--size-lead);
   line-height: 1.42;
-  letter-spacing: -0.014em;
-  color: var(--ink-70);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  max-width: 34ch;
   text-wrap: pretty;
 }
 
-.u-accent { color: var(--pv); }
-.u-muted { color: var(--ink-45); }
-.u-nowrap { white-space: nowrap; }
-.visually-hidden {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+.body    { font: var(--text-body);    max-width: var(--measure); text-wrap: pretty; }
+.body-s  { font: var(--text-body-s);  max-width: var(--measure); text-wrap: pretty; }
+.control { font: var(--text-control); }
+.caption { font: var(--text-caption); color: var(--ink-muted); }
+
+/* Cyrillic letters are wider, so Mongolian headings loosen. */
+:is(.display-xl, .display-l, .heading-l, .heading-m, .heading-s):lang(mn) {
+  letter-spacing: -0.015em;
 }
 
-/* — Layout primitives —————————————————————— */
-.shell {
+.u-muted { color: var(--ink-muted); }
+.u-blue  { color: var(--ink-blue); }
+
+/* ——— Grid ——————————————————————————————————— */
+
+.wrap {
   width: 100%;
-  max-width: var(--maxw);
+  max-width: 1440px;
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: var(--margin);
 }
 
-.section { position: relative; padding-block: var(--sec-y); }
-.section--flush { padding-block: 0; }
-
-.grid12 {
+.grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1rem, 0.4rem + 1.6vw, 2.2rem);
-}
-@media (max-width: 860px) {
-  .grid12 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  gap: var(--gutter);
 }
 
-.rule { height: 1px; background: var(--rule); width: 100%; transform-origin: left; }
-
-/* — Inverted (light) sections ——————————————— */
-.invert {
-  background: var(--paper);
-  color: var(--ink-dark);
-  --fg: var(--ink-dark);
-  --ink-70: var(--ink-dark-70);
-  --ink-45: var(--ink-dark-45);
-  --ink-25: var(--ink-dark-15);
-  --ink-12: var(--ink-dark-15);
-  --ink-06: var(--ink-dark-08);
-  --rule: var(--ink-dark-15);
-  /* The signal colours are tuned for the dark ground; on paper they need
-     darker values to clear the contrast threshold for small text. */
-  --pv: #1e56b8;
-  --flora: #1d7a55;
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-.invert ::selection { background: var(--ink-dark); color: var(--paper); }
 
-/* — Reduced motion ————————————————————————— */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-  .marquee__track { animation: none !important; }
+/* ——— Section rhythm ————————————————————————————
+   A white section, then a full-width black slab, then white again. */
+
+.section {
+  padding-block: var(--space-9);
+  background: var(--ground);
+  color: var(--ink);
 }
+
+.slab {
+  padding-block: var(--space-10);
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* Any element that declares a theme paints the ground it names. Without
+   this a dark block only swaps its tokens and keeps the white behind it,
+   which turned the white footer logo invisible. */
+[data-theme] {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .section { padding-block: var(--space-8); }
+  .slab { padding-block: var(--space-9); }
+}
+
+/* Headline left, short explanation right, the space between left empty. */
+.sechead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gutter);
+  align-items: start;
+  margin-bottom: var(--space-7);
+}
+
+.sechead__title { grid-column: 1 / span 6; }
+.sechead__note  { grid-column: 8 / span 5; padding-top: var(--space-2); }
+
+@media (max-width: 900px) {
+  .sechead { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sechead__title,
+  .sechead__note { grid-column: 1 / -1; }
+  .sechead__note { padding-top: 0; }
+}
+
+.eyebrow {
+  display: block;
+  font: var(--text-control);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-4);
+}
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+.rule--ink { border-top-color: var(--ink); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--ink-inverse);
+  padding: var(--space-3) var(--space-4);
+  font: var(--text-control);
+  text-decoration: none;
+}
+
+.skip:focus { top: var(--space-4); }

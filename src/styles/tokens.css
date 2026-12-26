@@ -1,87 +1,99 @@
 /* ============================================================
-   URIMOR TERRA — DESIGN TOKENS
-   Brand concept: the pit and the sun. Mined earth restored as
-   solar ground. Obsidian basalt + Mongolian ochre + solar amber.
+   Urimor — design tokens
+
+   Copied from the Urimor design system (project/tokens.css). Values are
+   the system's; do not invent new ones here. The only additions are the
+   responsive type steps at the bottom, which the system does not define:
+   each one lands exactly on the system's size at desktop width.
    ============================================================ */
 
-:root {
-  /* — Ground —————————————————————————————— */
-  --midnight: #060b13;
-  --deep: #0a1220;
-  --slate: #101c2e;
-  --slate-2: #1a2b42;
-
-  /* — Light ground (inverted sections) ——————— */
-  --paper: #f0f4f8;
-  --paper-2: #e2e9f0;
-  --paper-3: #cdd8e4;
-
-  /* — Ink —————————————————————————————————— */
-  --ink: #eef4fa;
-  --ink-70: rgba(238, 244, 250, 0.70);
-  --ink-45: rgba(238, 244, 250, 0.58);
-  --ink-25: rgba(238, 244, 250, 0.25);
-  --ink-12: rgba(238, 244, 250, 0.13);
-  --ink-06: rgba(238, 244, 250, 0.06);
-
-  --ink-dark: #0a1220;
-  --ink-dark-70: rgba(10, 18, 32, 0.72);
-  --ink-dark-45: rgba(10, 18, 32, 0.62);
-  --ink-dark-15: rgba(10, 18, 32, 0.15);
-  --ink-dark-08: rgba(10, 18, 32, 0.09);
-
-  /* — Signal ——————————————————————————————— */
-  --pv: #3d8bfd;         /* primary accent — photovoltaic blue */
-  --pv-soft: #7fb2ff;
-  --pv-deep: #1e56b8;
-  --flora: #35c08a;      /* restoration green */
-  --flora-soft: #6fdcae;
-  --earth: #9a7551;      /* depleted ground */
-  --cyan: #63d5ea;       /* panel glint */
-
-  /* — Semantic ————————————————————————————— */
-  --bg: var(--midnight);
-  --fg: var(--ink);
-  --rule: var(--ink-12);
-  --accent: var(--pv);
-
-  /* — Type ————————————————————————————————— */
-  --f-display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --f-body: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --f-serif: 'Instrument Serif', 'Times New Roman', Times, serif;
-  --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-
-  /* fluid scale — 360px → 1600px */
-  --t-mono: clamp(0.625rem, 0.58rem + 0.19vw, 0.75rem);
-  --t-xs: clamp(0.75rem, 0.72rem + 0.16vw, 0.875rem);
-  --t-sm: clamp(0.875rem, 0.84rem + 0.16vw, 1rem);
-  --t-base: clamp(1rem, 0.95rem + 0.24vw, 1.15rem);
-  --t-lg: clamp(1.15rem, 1.04rem + 0.5vw, 1.5rem);
-  --t-xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.35rem);
-  --t-2xl: clamp(2rem, 1.5rem + 2.2vw, 3.6rem);
-  --t-3xl: clamp(2.3rem, 1.5rem + 3.4vw, 4.2rem);
-  --t-4xl: clamp(2.6rem, 1.6rem + 5vw, 5rem);
-  --t-5xl: clamp(4rem, 0.6rem + 14vw, 15rem);
-
-  /* — Space ———————————————————————————————— */
-  --gutter: clamp(1.25rem, 0.8rem + 2.2vw, 3.5rem);
-  --sec-y: clamp(4.5rem, 2.8rem + 7.2vw, 9rem);
-  --maxw: 1560px;
-
-  /* — Motion ——————————————————————————————— */
-  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --e-io: cubic-bezier(0.62, 0.05, 0.15, 1);
-  --d-fast: 0.28s;
-  --d-mid: 0.6s;
-  --d-slow: 1.1s;
-
-  /* — Grain texture (fractal noise) ——————————— */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
-
-  --radius: 2px;
-  --nav-h: 76px;
+:root,
+[data-theme='light'] {
+  --black: #0a0a0a;
+  --white: #ffffff;
+  --blue: #0057ff;
+  --blue-press: #0043c7;
+  --on-blue: #ffffff;
+  --ground: var(--white);
+  --ground-subtle: #f3f3f3;
+  --ground-inverse: var(--black);
+  --ink: var(--black);
+  --ink-muted: #5a5a5a;
+  --ink-inverse: var(--white);
+  --ink-blue: #0057ff;
+  --line: #d9d9d9;
+  --line-strong: #767676;
+  --focus: #0057ff;
 }
 
-@media (max-width: 720px) {
-  :root { --nav-h: 62px; }
+[data-theme='dark'] {
+  --black: #0a0a0a;
+  --white: #ffffff;
+  --blue: #0057ff;
+  --blue-press: #0043c7;
+  --on-blue: #ffffff;
+  --ground: var(--black);
+  --ground-subtle: #191919;
+  --ground-inverse: var(--white);
+  --ink: var(--white);
+  --ink-muted: #ababab;
+  --ink-inverse: var(--black);
+  --ink-blue: #74a3ff;
+  --line: #333333;
+  --line-strong: #858585;
+  --focus: #74a3ff;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  --radius-none: 0px;
+  --radius-disc: 999px;
+
+  --font-sans: Archivo, 'Golos Text', Arial, sans-serif;
+
+  /* The system's fixed sizes, kept as the desktop target. */
+  --text-display-xl: 800 88px/0.94 var(--font-sans);
+  --text-display-l: 800 56px/0.98 var(--font-sans);
+  --text-heading-l: 800 40px/1.05 var(--font-sans);
+  --text-heading-m: 800 28px/1.12 var(--font-sans);
+  --text-heading-s: 800 20px/1.25 var(--font-sans);
+  --text-lead: 400 22px/1.42 var(--font-sans);
+  --text-body: 400 16px/1.55 var(--font-sans);
+  --text-body-s: 400 14px/1.5 var(--font-sans);
+  --text-control: 600 15px/1.2 var(--font-sans);
+  --text-caption: 400 13px/1.4 var(--font-sans);
+  --text-figure: 800 64px/1 var(--font-sans);
+
+  /* Site extension: the same steps, fluid below desktop. Each clamp's
+     upper bound is the system value above, so nothing drifts at 1440. */
+  --size-display-xl: clamp(42px, 6.6vw, 88px);
+  --size-display-l: clamp(32px, 4.4vw, 56px);
+  --size-heading-l: clamp(26px, 3.1vw, 40px);
+  --size-heading-m: clamp(21px, 2.1vw, 28px);
+  --size-heading-s: clamp(18px, 1.5vw, 20px);
+  --size-lead: clamp(18px, 1.6vw, 22px);
+  --size-figure: clamp(40px, 5vw, 64px);
+
+  /* Layout: 12 columns, space-5 gutters, space-8 side margins. */
+  --gutter: var(--space-5);
+  --margin: var(--space-8);
+  --measure: 68ch;
+  --header-h: 73px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --margin: var(--space-5);
+    --header-h: 65px;
+  }
 }
