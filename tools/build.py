@@ -17,7 +17,6 @@ sys.path.insert(0, HERE)
 
 import parts            # noqa: E402
 import content as C     # noqa: E402
-import stages as S      # noqa: E402
 
 W = parts.link
 
@@ -104,58 +103,6 @@ def principles_section(theme=' data-theme="dark"'):
                       "Six rules that decide which sites we take and how each one is "
                       "put together."),
        cards)
-
-
-def stage_section():
-    """The five stages of a site.
-
-    With JS and WebGL the drawing is the particle scene in sitescene.js and
-    the words change beside it. Without, the system's own on-black drawings
-    are shown in a sideways scroller, so both are in the markup.
-    """
-    slides = []
-    for i, (name, body) in enumerate(S.STAGES, start=1):
-        slides.append(
-            '<li class="stageslide" data-seq-slide>'
-            '<div class="stageslide__art">%s</div>'
-            '<h3 class="heading-m">%s</h3>'
-            '<p class="stageslide__body">%s</p>'
-            '</li>' % (S.stage_art(i, "black"), name, body))
-
-    names = "".join(
-        '<li><button class="stageseq__go" type="button" data-seq-go aria-label="Stage %d: %s">'
-        '%02d<span>%s</span></button></li>' % (i, n, i, n)
-        for i, (n, _) in enumerate(S.STAGES, start=1))
-
-    return """  <section class="stageseq slab" data-theme="dark" data-stageseq aria-labelledby="seq-title">
-    <div class="stageseq__pin">
-      <div class="stageseq__stage" data-seq-stage aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="stageseq__head">
-          <span class="eyebrow">The life of a site</span>
-          <h2 class="heading-l" id="seq-title">From pit to power</h2>
-          <p class="body u-muted">Five stages. The same ground each time, and the same
-            question at every step: what is this land going to do next?</p>
-        </div>
-      </div>
-      <p class="stageseq__step" aria-hidden="true"><b data-seq-now>01</b><i></i><span>@@N@@</span></p>
-      <div class="stageseq__viewport" data-seq-viewport tabindex="0" role="region" aria-label="The five stages of a site">
-        <ol class="stageseq__track">@@SLIDES@@</ol>
-      </div>
-      <div class="wrap">
-        <div class="stageseq__foot">
-          <ol class="stageseq__names">@@NAMES@@</ol>
-          <button class="stageseq__next" type="button" data-seq-next>
-            <span class="visually-hidden">Next stage</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-""".replace("@@SLIDES@@", "".join(slides)) \
-   .replace("@@NAMES@@", names) \
-   .replace("@@N@@", "%02d" % len(S.STAGES))
 
 
 def news_teaser():
@@ -248,12 +195,20 @@ def figure(src, alt, w, h, note="", visualisation=False, cutout=False):
             '  </figure>\n' % (cls, src, alt, w, h, caption))
 
 
-def pagehead(eyebrow, title, lead, extra=""):
+def pagehead(eyebrow, title, lead, extra="", scene=""):
     """The opener every inner page uses: words on black, the rise beneath.
 
     The rise is the system's cover graphic. It is shown whole and pushed
     right, so the climb is never cropped through.
+
+    `scene` is the note for the particle illustration, on the page that has
+    it. The rise stays in the markup and shows wherever the scene cannot run.
     """
+    if scene:
+        art = ('\n    <div class="hero__scene" data-site-scene aria-hidden="true"></div>'
+               '<div class="wrap"><p class="caption hero__note u-muted">%s</p></div>' % scene)
+    else:
+        art = ""
     return """  <section class="hero hero--inner slab" data-theme="dark" data-hero>
     <span class="hero__run" data-run aria-hidden="true"></span>
     <div class="wrap hero__grid">
@@ -266,9 +221,9 @@ def pagehead(eyebrow, title, lead, extra=""):
         </div>
       </div>
     </div>
-    <img class="hero__art" src="brand/rise-on-black.svg" alt="" width="1440" height="800" aria-hidden="true">
+    <img class="hero__art" src="brand/rise-on-black.svg" alt="" width="1440" height="800" aria-hidden="true">@@SCENE@@
   </section>
-""".replace("@@EYEBROW@@", eyebrow).replace("@@TITLE@@", title) \
+""".replace("@@SCENE@@", art).replace("@@EYEBROW@@", eyebrow).replace("@@TITLE@@", title) \
    .replace("@@LEAD@@", lead).replace("@@EXTRA@@", extra)
 
 
@@ -388,20 +343,6 @@ def page_services():
 def page_approach():
     body = """@@OPENER@@
 
-@@SEQ@@
-
-  <section class="section">
-    <div class="wrap">
-      <div class="grid">
-        <div class="statement" data-reveal>
-          <p class="caption">The five stages above describe how a site is taken from closure to
-            generation. Urimor has no site in generation today; the stages labelled Built and
-            Running are the method, not a record.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
 @@PRINCIPLES@@
 
   <section class="section">
@@ -426,8 +367,9 @@ def page_approach():
     body = body.replace("@@OPENER@@", pagehead(
         "Approach",
         "Land that has already been used",
-        "A closed mine is cleared ground with roads and a grid connection on it. That is a head start, and it is why we start there."))
-    body = body.replace("@@SEQ@@", stage_section())
+        "A closed mine is cleared ground with roads and a grid connection on it. That is a head start, and it is why we start there.",
+        scene="Illustration: a closed pit becoming a working site. Urimor has no site in "
+              "generation today."))
     body = body.replace("@@PRINCIPLES@@", principles_section())
     body = body.replace("@@HEAD@@", sechead(
         "What the evidence says",
@@ -437,7 +379,7 @@ def page_approach():
 
     return parts.page(
         "approach.html", "Our approach — Urimor",
-        "How a closed mine becomes a generating site: five stages from closure to power, "
+        "Why we build on closed mines and other land that has already been used, "
         "and the six rules that decide which sites we take.",
         body, "approach.html")
 

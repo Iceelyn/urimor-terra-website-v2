@@ -1,3 +1,5 @@
+import { gsap, reduced } from './motion.js';
+
 /**
  * The site scene: one piece of ground, drawn in particles and wire.
  *
@@ -6,6 +8,9 @@
  * land into the next. From Orano's innovation slider: white wireframe
  * ground running to a horizon, one thing on it in the brand colour, dust on
  * the wind, and red/cyan fringing that opens up as the camera moves.
+ *
+ * It plays through once when the page opens, from pit to working site, and
+ * then stays there with only the wind and the turbines moving.
  *
  * The pit is not an invented shape. It is the design system's own section
  * (site-life-on-black.svg) turned about its centre: half-widths of 68, 40
@@ -440,7 +445,7 @@ const VIEWS = [
 
 /* ——— The scene ——————————————————————————————————————— */
 
-export function createSiteScene(host) {
+function createSiteScene(host) {
   const canvas = document.createElement('canvas');
   canvas.className = 'sitescene';
   let gl = null;
@@ -500,9 +505,9 @@ export function createSiteScene(host) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const aspect = w / h, wide = w > 900;
-    /* Wide: the subject takes the left seven columns. Narrow: it takes the
-       upper part of the screen, with the words beneath. */
-    project(proj, 35, aspect, wide ? -0.35 : 0, wide ? -0.07 : 0.13);
+    /* Wide: the subject stands to the right of the words. Narrow: it has a
+       block of its own beneath them. */
+    project(proj, 35, aspect, wide ? 0.4 : 0, wide ? -0.08 : 0);
     /* Stand far enough back for the whole rim to fit its share. */
     reach = wide ? Math.max(0.93, 1.62 / aspect) : Math.max(1, 0.92 / aspect);
   };
@@ -561,7 +566,7 @@ export function createSiteScene(host) {
     wirePass(faceBuf, gl.TRIANGLES, faceCount);
 
     /* The wire is drawn once per colour channel, each a hair apart. */
-    const fringe = ((1.8 + speed * 8) * 2) / w;
+    const fringe = ((1.2 + speed * 8) * 2) / w;
     (cap < 1 ? [[true, true, true, 0]]
       : [[true, false, false, fringe], [false, true, false, 0], [false, false, true, -fringe]]).forEach(([r, g, b, s]) => {
       gl.colorMask(r, g, b, false);
@@ -596,4 +601,16 @@ export function createSiteScene(host) {
   canvas.addEventListener('webglcontextlost', () => run(false));
 
   return { to(s) { wanted = Math.max(0, Math.min(4, s)); } };
+}
+
+export function initSiteScene() {
+  const host = document.querySelector('[data-site-scene]');
+  if (!host || reduced) return;
+  /* The host needs its size before the canvas is made to fit it. */
+  const hero = host.closest('.hero');
+  hero.classList.add('has-scene');
+  const scene = createSiteScene(host);
+  if (!scene) { hero.classList.remove('has-scene'); return; }
+  const at = { s: 0 };
+  gsap.to(at, { s: 4, duration: 9, delay: 2.4, ease: 'sine.inOut', onUpdate: () => scene.to(at.s) });
 }

@@ -11,7 +11,8 @@ export function initOpenerField() {
   if (reduced) return;
 
   const hero = document.querySelector('.hero--inner');
-  if (!hero) return;
+  /* The page with the site scene already has its own dust. */
+  if (!hero || hero.querySelector('[data-site-scene]')) return;
 
   const host = document.createElement('div');
   host.className = 'hero__field';

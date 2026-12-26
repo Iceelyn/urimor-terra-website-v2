@@ -496,8 +496,8 @@
   .hero--shot .hero__run { order: 0; }
 }
 
-.hero--shot .hero__grid,
-.hero--shot .hero__run { position: relative; z-index: 2; }
+.hero--shot .hero__grid { position: relative; z-index: 2; }
+.hero--shot .hero__run { z-index: 2; }
 
 @media (min-width: 901px) {
   /* The panel: the picture keeps its own shape and the text clears it. */
@@ -526,7 +526,7 @@
 
 .hero--inner {
   min-height: 0;
-  padding-block: calc(var(--header-h) + var(--space-8)) 0;
+  padding-block: var(--space-9) 0;
 }
 
 .hero--inner .hero__art {
@@ -608,5 +608,36 @@
 }
 
 .hero--inner > .wrap,
-.hero--inner > .hero__art,
-.hero--inner > .hero__run { position: relative; z-index: 1; }
+.hero--inner > .hero__art { position: relative; z-index: 1; }
+.hero--inner > .hero__run { z-index: 1; }
+
+/* ——— The site scene, in the Approach opener ——————————————
+   Wide: the drawing fills the slab and stands right of the words.
+   Narrow: the words come first and it has a block beneath them. */
+
+.hero__scene,
+.hero__note { display: none; }
+
+.has-scene .hero__art { display: none; }
+.has-scene .hero__scene { display: block; }
+.has-scene .hero__note { display: block; padding-block: var(--space-5) var(--space-6); }
+.sitescene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+@media (min-width: 901px) {
+  .hero--inner.has-scene { min-height: min(calc(100vh - var(--header-h)), 860px); }
+  .has-scene .hero__scene { position: absolute; inset: 0; }
+  .has-scene .hero__content { grid-column: 1 / span 5; }
+  /* Keeps the ground behind the words dark. */
+  .has-scene .hero__scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(10, 10, 10, 0.88) 30%, transparent 52%);
+  }
+}
+
+@media (max-width: 900px) {
+  .has-scene .hero__scene { position: relative; height: clamp(320px, 88vw, 560px); }
+  .hero--inner { padding-top: var(--space-8); }
+  .has-scene .hero__lead { margin-bottom: var(--space-5); }
+}
