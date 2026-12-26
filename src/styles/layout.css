@@ -471,13 +471,22 @@
   object-fit: cover;
 }
 
-/* The cutout has a transparent sky, so it is set on the ground itself
-   rather than cropped into a block. */
+/* The cutout runs the full width of the screen as a low band. Its sky is
+   transparent, so it stands on the ground itself. The crop runs from just
+   above the highest blade to a strip of panels below the horizon. */
+.figure--cutout { padding-inline: 0; }
+
 .figure--cutout img {
-  aspect-ratio: auto;
-  object-fit: contain;
-  background: none;
-  max-width: 880px;
+  max-width: none;
+  aspect-ratio: 12 / 5;
+  object-position: 50% 13.5%;
+}
+
+.figure--cutout .figure__cap { max-width: none; padding-inline: var(--margin); }
+
+/* On a phone that band would be too low to read. */
+@media (max-width: 700px) {
+  .figure--cutout img { aspect-ratio: 8 / 5; object-position: 50% 24%; }
 }
 
 .figure__cap {
